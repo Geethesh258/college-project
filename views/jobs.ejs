@@ -1,0 +1,392 @@
+<section class="page-head card">
+  <div>
+    <p class="section-label">Job Management</p>
+    <h2>Jobs</h2>
+    <p class="section-copy">View all available jobs in a clean card layout and add new job records to the database.</p>
+  </div>
+  <a class="primary-btn" href="/jobs/add">Add Job</a>
+</section>
+
+<section class="card company-search-card">
+  <div class="search-header">
+    <p class="section-label">Company Search</p>
+    <h3>Find Jobs by Company</h3>
+  </div>
+  <div class="company-search-form">
+    <div class="search-inputs">
+      <input type="text" id="companySearchInput" placeholder="Search company name (e.g., Infosys, Stripe, Oracle)" class="company-search-input">
+      <select id="companySortBy" class="company-sort-select">
+        <option value="newest">Newest</option>
+        <option value="highest_match">Highest Match</option>
+        <option value="salary">Highest Salary</option>
+      </select>
+      <button class="primary-btn search-btn" onclick="searchCompanies()">Search</button>
+    </div>
+    <div class="search-filters">
+      <label class="checkbox-label">
+        <input type="checkbox" id="remoteOnly"> Remote Only
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="fresherJobs"> Fresher Jobs
+      </label>
+    </div>
+  </div>
+  <div id="companySearchResults" class="company-search-results" style="display:none;"></div>
+  <div id="noResults" style="display:none;" class="no-results-message">No active jobs found for this company.</div>
+  <div id="searchLoader" style="display:none;" class="loader">Searching...</div>
+</section>
+
+<section class="card filter-card">
+  <form class="filter-form" action="/jobs" method="GET">
+    <div class="form-grid filter-grid">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" value="<%= typeof filters !== 'undefined' && filters && filters.title ? filters.title : '' %>" placeholder="Search by role">
+      </div>
+
+      <div class="form-group">
+        <label for="skills">Skills</label>
+        <input type="text" id="skills" name="skills" value="<%= typeof filters !== 'undefined' && filters && filters.skills ? filters.skills : '' %>" placeholder="React, Node.js">
+      </div>
+
+      <div class="form-group">
+        <label for="experience">Experience</label>
+        <input type="number" id="experience" name="experience" min="0" value="<%= typeof filters !== 'undefined' && filters && filters.experience !== undefined ? filters.experience : '' %>" placeholder="0 for fresher">
+      </div>
+
+      <div class="form-group">
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" value="<%= typeof filters !== 'undefined' && filters && filters.location ? filters.location : '' %>" placeholder="Remote, Mumbai">
+      </div>
+
+      <div class="form-group">
+        <label for="min_salary">Min Salary</label>
+        <input type="number" id="min_salary" name="min_salary" min="0" value="<%= typeof filters !== 'undefined' && filters && filters.min_salary ? filters.min_salary : '' %>" placeholder="50000">
+      </div>
+
+      <div class="form-group">
+        <label for="max_salary">Max Salary</label>
+        <input type="number" id="max_salary" name="max_salary" min="0" value="<%= typeof filters !== 'undefined' && filters && filters.max_salary ? filters.max_salary : '' %>" placeholder="100000">
+      </div>
+    </div>
+
+    <div class="filter-actions">
+      <button class="primary-btn" type="submit">Apply Filters</button>
+      <a class="secondary-btn" href="/jobs">Clear</a>
+    </div>
+  </form>
+</section>
+
+<% if (typeof successMessage !== 'undefined' && successMessage) { %>
+  <div class="alert alert-success"><%= successMessage %></div>
+<% } %>
+
+<% if (typeof applicationSuccessMessage !== 'undefined' && applicationSuccessMessage) { %>
+  <div class="alert alert-success"><%= applicationSuccessMessage %></div>
+<% } %>
+
+<% if (typeof applicationErrorMessage !== 'undefined' && applicationErrorMessage) { %>
+  <div class="alert alert-error"><%= applicationErrorMessage %></div>
+<% } %>
+
+<section class="card ai-recommendations-card">
+  <div class="panel-header">
+    <div>
+      <p class="section-label">Recommended For You</p>
+      <h3>Recommended Jobs For You</h3>
+    </div>
+    <span class="status-pill status-success"><%= recommendedJobs && recommendedJobs.length ? recommendedJobs.length : 0 %> matched</span>
+  </div>
+
+  <% if (recommendationMessage) { %>
+    <p class="empty-state-copy"><%= recommendationMessage %></p>
+  <% } %>
+
+  <div class="recommendation-chip-row">
+    <% if (recommendedRoles && recommendedRoles.length > 0) { %>
+      <% recommendedRoles.forEach(role => { %>
+        <span class="recommended-role-badge"><%= role %></span>
+      <% }); %>
+    <% } %>
+  </div>
+
+  <div class="recommendation-card-grid">
+    <% if (recommendedJobs && recommendedJobs.length > 0) { %>
+      <% recommendedJobs.slice(0, 3).forEach(job => { %>
+        <article class="recommendation-card">
+          <div class="recommendation-card-top">
+            <div>
+              <h4><%= job.title %></h4>
+              <p><%= job.company %> • <%= job.location || 'Location not specified' %></p>
+            </div>
+            <div class="recommendation-score-stack">
+              <span class="match-badge"><%= job.recommendation_score || 0 %>%</span>
+              <small class="ats-fit-pill">ATS <%= job.ats_fit || 0 %>%</small>
+            </div>
+          </div>
+          <div class="recommendation-tags">
+            <% (job.recommendation_labels || job.recommended_roles || []).slice(0, 4).forEach(role => { %>
+              <span class="chip chip-muted"><%= role %></span>
+            <% }); %>
+          </div>
+          <p class="recommendation-reason"><%= job.recommendation_reason || (job.recommendation_reasons || []).join(' • ') || 'Strong match for your resume profile.' %></p>
+          <div class="recommendation-actions">
+            <a class="secondary-btn" href="/jobs/<%= job.id %>">View Job</a>
+            <a class="primary-btn" href="/jobs/<%= job.id %>/resume-analysis">Analyze</a>
+          </div>
+        </article>
+      <% }); %>
+    <% } else { %>
+      <p class="empty-state-copy">Upload your resume to unlock AI recommendations.</p>
+    <% } %>
+  </div>
+</section>
+
+<section class="jobs-grid">
+  <% if (typeof jobs !== 'undefined' && jobs && jobs.length > 0) { %>
+    <% jobs.forEach((job, index) => { %>
+      <article class="job-card" data-job-id="<%= job.id %>">
+        <!-- Job Header -->
+        <div class="job-card-header">
+          <div>
+            <p class="job-company"><%= job.company %></p>
+            <h3><%= job.title %></h3>
+            <% if (typeof job.final_score !== 'undefined') { %>
+              <div class="ranking-badge <%= job.ranking_label.replace(/\s+/g,'-').toLowerCase() %>"><%= job.ranking_label %> • <%= job.final_score %></div>
+            <% } %>
+          </div>
+          <div class="job-header-badges">
+              <% if (job.alreadyApplied) { %>
+                <span class="status-pill status-<%= (job.application_status || 'Applied').toLowerCase() %>"><%= job.application_status || 'Applied' %></span>
+              <% } else { %>
+                <span class="status-pill status-success">Active</span>
+              <% } %>
+            <% if (job.location_badge) { %>
+              <span class="badge badge-<%= job.location_badge.replace(/\s+/g,'-').toLowerCase() %>"><%= job.location_badge %></span>
+            <% } %>
+            <% if (job.experience && (job.experience.toLowerCase().includes('fresher') || job.experience === '0' || job.experience === 0)) { %>
+              <span class="badge badge-fresher-friendly">Fresher Friendly</span>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Basic Info (Always Visible) -->
+        <div class="job-meta">
+          <span><strong>Location:</strong> <%= job.location %></span>
+          <span><strong>Salary:</strong> <%= job.salary || 'Not specified' %></span>
+        </div>
+
+        <!-- Skills -->
+        <div class="job-tags">
+          <% if (job.skills) { %>
+            <% job.skills.split(',').forEach(skill => { %>
+              <span class="tag"><%= skill.trim() %></span>
+            <% }); %>
+          <% } %>
+        </div>
+
+        <!-- More Details Toggle Button -->
+        <button class="toggle-details-btn" onclick="toggleJobDetails(this, 'job-details-<%= job.id %>')" type="button">
+          <span class="toggle-text">More Details</span>
+          <span class="toggle-icon">▼</span>
+        </button>
+
+        <!-- Expandable Details (Hidden by Default) -->
+        <div id="job-details-<%= job.id %>" class="job-details-section" style="display: none;">
+          
+          <!-- Job Description -->
+          <div class="job-description-box">
+            <h4>Job Description</h4>
+            <p class="job-description"><%= job.job_description || 'No description available' %></p>
+          </div>
+
+          <!-- JD-Based Insights -->
+          <div class="jd-insights">
+            <h4>JD-Based Insights</h4>
+
+            <div class="jd-skills">
+              <p class="skills-label">Extracted Skills</p>
+              <div class="skills-list">
+                <% if (job.jd_insights && job.jd_insights.extracted_skills && job.jd_insights.extracted_skills.length > 0) { %>
+                  <% job.jd_insights.extracted_skills.forEach(skill => { %>
+                    <span class="skill-tag skill-jd"><%= skill %></span>
+                  <% }); %>
+                <% } else { %>
+                  <span class="skill-placeholder">No skills detected from JD</span>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="jd-questions">
+              <p class="questions-label">Targeted Interview Questions</p>
+              <ul class="questions-list">
+                <% if (job.jd_insights && job.jd_insights.interview_questions && job.jd_insights.interview_questions.length > 0) { %>
+                  <% job.jd_insights.interview_questions.forEach(q => { %>
+                    <li><%= q %></li>
+                  <% }); %>
+                <% } else { %>
+                  <li>No targeted questions available.</li>
+                <% } %>
+              </ul>
+            </div>
+
+            <div class="jd-suggestions">
+              <p class="suggestions-label">JD-Based Resume Suggestions</p>
+              <ul class="suggestions-list">
+                <% if (job.jd_insights && job.jd_insights.jd_suggestions && job.jd_insights.jd_suggestions.length > 0) { %>
+                  <% job.jd_insights.jd_suggestions.forEach(s => { %>
+                    <li><%= s %></li>
+                  <% }); %>
+                <% } else { %>
+                  <li>No suggestions available.</li>
+                <% } %>
+              </ul>
+            </div>
+          </div>
+
+          <div class="job-meta-expanded">
+            <span><strong>Experience:</strong> <%= job.experience || 'Not specified' %></span>
+            <span><strong>Source:</strong> <%= job.source || 'Manual' %></span>
+          </div>
+
+          <div class="match-box">
+            <p><strong>All Required Skills:</strong>
+              <%= job.skills || 'None specified' %>
+            </p>
+          </div>
+
+          <div class="resume-match-box">
+            <h4>Resume Match Insights</h4>
+            <% if (job.has_resume && job.resume_match) { %>
+              <p><strong>Resume Match Score:</strong> <%= job.resume_match.resume_match_score %>%</p>
+              <p><strong>Matching Skills:</strong> <%= job.resume_match.matching_skills.length ? job.resume_match.matching_skills.join(', ') : 'None' %></p>
+              <p><strong>Missing Skills:</strong> <%= job.resume_match.missing_skills.length ? job.resume_match.missing_skills.join(', ') : 'None' %></p>
+            <% } else { %>
+              <p><%= job.resume_cta || 'Upload your resume to unlock AI matching insights.' %></p>
+              <a class="secondary-link" href="/resume">Go to Resume Lab</a>
+            <% } %>
+          </div>
+
+          <div class="company-insights">
+            <h4>Company Insights</h4>
+            <div class="insights-grid">
+              <div class="insight-item">
+                <span class="insight-icon">⭐</span>
+                <div class="insight-content">
+                  <p class="insight-label">Rating</p>
+                  <p class="insight-value">
+                    <%= typeof job.company_insights !== 'undefined' && job.company_insights.rating !== 'N/A' 
+                      ? job.company_insights.rating + '/5' 
+                      : 'N/A' %>
+                  </p>
+                </div>
+              </div>
+              <div class="insight-item">
+                <span class="insight-icon">⚖️</span>
+                <div class="insight-content">
+                  <p class="insight-label">Work-Life Balance</p>
+                  <p class="insight-value">
+                    <%= typeof job.company_insights !== 'undefined' && job.company_insights.work_life_balance !== 'N/A' 
+                      ? job.company_insights.work_life_balance + '/5' 
+                      : 'N/A' %>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="insight-description">
+              <p class="insight-label">About</p>
+              <p class="insight-text">
+                <%= typeof job.company_insights !== 'undefined' ? job.company_insights.description : 'No data available' %>
+              </p>
+            </div>
+          </div>
+
+          <!-- Workday Insight Toggle Button -->
+          <button class="workday-toggle-btn" onclick="toggleWorkday(<%= job.id %>)">
+            <span class="workday-toggle-text">View Workday</span>
+            <span class="workday-toggle-icon">▼</span>
+          </button>
+
+          <!-- Workday Insight Section (Collapsible) -->
+          <div id="workday-<%= job.id %>" class="workday-box">
+            <h4>Typical Day in This Role</h4>
+            <p class="workday-text">
+              <%= typeof job.workday_insight !== 'undefined' ? job.workday_insight : 'Learn about a typical day in this role.' %>
+            </p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="job-actions">
+          <% if (job.alreadyApplied) { %>
+            <button class="secondary-btn" type="button" disabled>Applied</button>
+            <a class="secondary-btn" href="/applications">View Application</a>
+          <% } else { %>
+            <form action="/applications/add" method="POST">
+              <input type="hidden" name="job_id" value="<%= job.id %>">
+              <input type="hidden" name="company" value="<%= job.company || '' %>">
+              <input type="hidden" name="role" value="<%= job.title || '' %>">
+              <button class="primary-btn" type="submit">Apply</button>
+            </form>
+          <% } %>
+
+          <% if (job.apply_link) { %>
+            <a class="secondary-btn" href="<%= job.apply_link %>" target="_blank" rel="noopener noreferrer">Open Link</a>
+          <% } %>
+
+          <a href="/jobs/<%= job.id %>/resume-analysis" class="analyze-resume-btn">
+            Analyze Resume
+          </a>
+
+          <a href="/jobs/<%= job.id %>/interview-prep" class="btn-interview">
+            🎤 Interview Prep
+          </a>
+        </div>
+      </article>
+    <% }); %>
+  <% } else { %>
+    <article class="empty-state card">
+      <h3>No jobs found</h3>
+      <p>Add your first job to see it listed here.</p>
+      <a class="primary-btn" href="/jobs/add">Add Job</a>
+    </article>
+  <% } %>
+</section>
+
+<script>
+function toggleJobDetails(button, detailsId) {
+  const detailsSection = document.getElementById(detailsId);
+  const isHidden = detailsSection.style.display === 'none';
+  
+  if (isHidden) {
+    detailsSection.style.display = 'block';
+    button.classList.add('active');
+    button.querySelector('.toggle-text').textContent = 'Hide Details';
+  } else {
+    detailsSection.style.display = 'none';
+    button.classList.remove('active');
+    button.querySelector('.toggle-text').textContent = 'More Details';
+  }
+}
+
+function toggleWorkday(id) {
+  const workdayBox = document.getElementById('workday-' + id);
+  if (workdayBox) {
+    workdayBox.classList.toggle('active');
+    
+    // Update button text
+    const button = workdayBox.previousElementSibling;
+    if (button && button.classList.contains('workday-toggle-btn')) {
+      const textSpan = button.querySelector('.workday-toggle-text');
+      const iconSpan = button.querySelector('.workday-toggle-icon');
+      if (workdayBox.classList.contains('active')) {
+        textSpan.textContent = 'Hide Workday';
+        iconSpan.textContent = '▲';
+      } else {
+        textSpan.textContent = 'View Workday';
+        iconSpan.textContent = '▼';
+      }
+    }
+  }
+}
+</script>

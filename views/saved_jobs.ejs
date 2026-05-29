@@ -1,0 +1,28 @@
+<section class="page-head card">
+  <div>
+    <p class="section-label">Saved</p>
+    <h2>Saved Jobs</h2>
+    <p class="section-copy">Jobs you've bookmarked for quick access.</p>
+  </div>
+  <a class="secondary-btn" href="/jobs">Back to Jobs</a>
+</section>
+
+<section class="card">
+  <% if (saved && saved.length > 0) { %>
+    <div class="saved-list">
+      <% saved.forEach(s => { %>
+        <div class="saved-item">
+          <div class="left">
+            <h4><a href="/jobs/<%= s.job_id %>"><%= s.job_title %></a></h4>
+            <div class="muted"><%= s.company %></div>
+          </div>
+          <div class="right">
+            <a class="secondary-btn" href="/jobs/<%= s.job_id %>">View</a>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <div class="empty-state card"><h3>No saved jobs</h3></div>
+  <% } %>
+</section>

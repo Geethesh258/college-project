@@ -1,0 +1,31 @@
+/* Minimal premium-looking Kanban styles */
+.kanban-wrap { padding: 16px; }
+.kanban-board { display:flex; gap:12px; overflow-x:auto; padding-bottom:12px; }
+.kanban-column { background: #f8fafc; border-radius:8px; width:320px; flex:0 0 320px; box-shadow:0 1px 3px rgba(15,23,42,0.06); }
+.column-header { padding:12px 14px; font-weight:600; border-bottom:1px solid rgba(15,23,42,0.04); }
+.column-body { min-height:120px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+.kanban-card { background:white; border-radius:8px; padding:10px; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; display:flex; flex-direction:column; position:relative; }
+.kanban-card:active { transform:scale(.997); }
+.kanban-card:hover { box-shadow:0 6px 18px rgba(2,6,23,0.08); }
+.card-top { display:flex; gap:10px; align-items:center; }
+.company-logo { width:40px; height:40px; object-fit:cover; border-radius:6px; background:#eef2ff; }
+.card-title { flex:1; }
+.role { font-weight:600; }
+.company { font-size:.9rem; }
+.card-meta { display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+.badge { padding:4px 8px; border-radius:999px; font-size:.75rem; text-transform:capitalize; }
+.priority-low { background:#eef2ff; color:#0f172a; }
+.priority-medium { background:#fde68a; color:#92400e; }
+.priority-high { background:#fed7d7; color:#7f1d1d; }
+.card-body { margin-top:8px; font-size:.9rem; color:#374151; display:flex; flex-direction:column; gap:6px; }
+.muted { color:#6b7280; font-size:.85rem; }
+.bookmark-btn { position:absolute; right:8px; top:8px; background:transparent; border:none; color:#64748b; }
+.modal { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:60; }
+.modal-backdrop { position:absolute; inset:0; background:rgba(2,6,23,0.5); }
+.modal-panel { position:relative; background:white; border-radius:10px; padding:18px; width:720px; max-width:95%; z-index:70; box-shadow:0 24px 48px rgba(2,6,23,0.2); }
+.modal-close { position:absolute; right:12px; top:12px; background:transparent; border:none; font-size:18px; }
+
+@media (max-width: 768px) {
+  .kanban-column { width:260px; flex:0 0 260px; }
+  .modal-panel { width:95%; }
+}

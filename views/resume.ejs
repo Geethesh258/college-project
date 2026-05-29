@@ -1,0 +1,299 @@
+<section class="page-head card">
+  <div>
+    <p class="section-label">Career Intelligence</p>
+    <h2>Resume Lab</h2>
+    <p class="section-copy">Upload your resume to unlock intelligent job matching, strengths, and career recommendations.</p>
+  </div>
+</section>
+
+<section class="card resume-upload-card resume-upload-modern">
+  <h3>Upload Your Resume</h3>
+  <p class="upload-help">Supported formats: PDF, DOCX, TXT (max 5MB)</p>
+
+  <div class="upload-area" id="uploadArea">
+    <div class="upload-icon">⤴</div>
+    <p class="upload-text">Drag and drop your resume</p>
+    <p class="upload-subtext">or click to browse files</p>
+    <input type="file" id="resumeFile" accept=".pdf,.docx,.txt" style="display:none;">
+  </div>
+
+  <div class="upload-status" id="uploadStatus" style="display:none;">
+    <div class="spinner"></div>
+    <p>Analyzing Resume...</p>
+  </div>
+
+  <div id="uploadError" class="alert alert-error" style="display:none;"></div>
+  <div id="uploadSuccess" class="alert alert-success" style="display:none;"></div>
+</section>
+
+<% if (resume) { %>
+  <section class="card resume-summary-card resume-summary-grid">
+    <h3>Resume Summary</h3>
+    
+    <div class="resume-meta">
+      <p><strong>File:</strong> <%= resume.filename %></p>
+        <p><strong>Source:</strong> <%= resume.source || 'Uploaded' %></p>
+      <p><strong>Uploaded:</strong> <%= new Date(resume.created_at).toLocaleDateString() %></p>
+      <p><strong>Resume Score:</strong> <%= resume.resume_score || 0 %>/100</p>
+      <p><strong>Parsing Confidence:</strong> <%= resume.parsing_confidence || 'Unknown' %> (<%= resume.parsing_confidence_score || 0 %>)</p>
+      <p><strong>Resume Strength:</strong> <%= resumeInsights.strength %></p>
+    </div>
+
+    <div class="resume-details">
+      <div class="detail-section">
+        <h4>Extracted Skills (<%= resumeSkillStats ? resumeSkillStats.total : resume.skills.length %>)</h4>
+
+        <% const breakdown = resume.skill_breakdown || resume.skillBreakdown || { all: resume.skills || [], technical: [], soft: [], bySection: {} }; %>
+        <% const technicalSkills = Array.isArray(breakdown.technical) ? breakdown.technical : []; %>
+        <% const softSkills = Array.isArray(breakdown.soft) ? breakdown.soft : []; %>
+
+        <div class="resume-skill-groups">
+          <div class="skill-group">
+            <div class="skill-group-header">
+              <span>Technical Skills</span>
+              <span class="skill-count"><%= resumeSkillStats ? resumeSkillStats.technical : technicalSkills.length %></span>
+            </div>
+            <div class="skills-badges">
+              <% if (technicalSkills.length > 0) { %>
+                <% technicalSkills.forEach(skill => { %>
+                  <span class="badge badge-skill"><%= skill %></span>
+                <% }); %>
+              <% } else if (resume.skills && resume.skills.length > 0) { %>
+                <% resume.skills.forEach(skill => { %>
+                  <span class="badge badge-skill"><%= skill %></span>
+                <% }); %>
+              <% } else { %>
+                <span class="badge badge-empty">Upload a resume to detect technical skills.</span>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="skill-group">
+            <div class="skill-group-header">
+              <span>Soft Skills</span>
+              <span class="skill-count"><%= resumeSkillStats ? resumeSkillStats.soft : softSkills.length %></span>
+            </div>
+            <div class="skills-badges">
+              <% if (softSkills.length > 0) { %>
+                <% softSkills.forEach(skill => { %>
+                  <span class="badge badge-soft-skill"><%= skill %></span>
+                <% }); %>
+              <% } else { %>
+                <span class="badge badge-empty">Upload a resume to detect soft skills.</span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <% if (resume.extracted_text && resume.extracted_text.length) { %>
+        <div class="detail-section">
+          <h4>Extracted Text Preview</h4>
+          <div class="extracted-text-preview">
+            <pre style="white-space:pre-wrap; max-height:260px; overflow:auto;"> <%= resume.extracted_text %></pre>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (resume.education.length > 0) { %>
+        <div class="detail-section">
+          <h4>Education</h4>
+          <ul>
+            <% resume.education.forEach(edu => { %>
+              <li><%= edu %></li>
+            <% }); %>
+          </ul>
+        </div>
+      <% } %>
+
+      <% if (resume.experience && resume.experience.length) { %>
+        <div class="detail-section">
+          <h4>Experience</h4>
+          <p><%= resume.experience[0] %>+ years</p>
+        </div>
+      <% } %>
+
+      <div class="detail-section">
+        <h4>Missing Skills</h4>
+        <div class="skills-badges">
+          <% if (resumeInsights.missingSkills.length) { %>
+            <% resumeInsights.missingSkills.forEach(skill => { %>
+              <span class="badge badge-missing-skill"><%= skill %></span>
+            <% }); %>
+          <% } else { %>
+            <span class="badge badge-skill">No major gaps detected</span>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h4>Career Recommendations</h4>
+        <ul>
+          <% resumeInsights.recommendations.forEach(item => { %>
+            <li><%= item %></li>
+          <% }); %>
+        </ul>
+      </div>
+    </div>
+  </section>
+<% } else { %>
+  <section class="card resume-summary-card">
+    <h3>Resume Summary</h3>
+    <p class="empty-state-copy">No resume uploaded yet.</p>
+    <p class="empty-state-copy">Upload your resume to unlock AI matching insights.</p>
+  </section>
+<% } %>
+
+<section class="card ai-recommendations-card">
+  <div class="panel-header">
+    <div>
+      <p class="section-label">Recommended For You</p>
+      <h3>AI Role Suggestions</h3>
+    </div>
+    <span class="status-pill status-success"><%= recommendedJobs && recommendedJobs.length ? recommendedJobs.length : 0 %> matches</span>
+  </div>
+
+  <% if (recommendationMessage) { %>
+    <p class="empty-state-copy"><%= recommendationMessage %></p>
+  <% } %>
+
+  <div class="recommendation-chip-row">
+    <% if (recommendedRoles && recommendedRoles.length > 0) { %>
+      <% recommendedRoles.forEach(role => { %>
+        <span class="recommended-role-badge"><%= role %></span>
+      <% }); %>
+    <% } %>
+  </div>
+
+  <div class="recommendation-card-grid">
+    <% if (recommendedJobs && recommendedJobs.length > 0) { %>
+      <% recommendedJobs.forEach(job => { %>
+        <article class="recommendation-card">
+          <div class="recommendation-card-top">
+            <div>
+              <h4><%= job.title %></h4>
+              <p><%= job.company %> • <%= job.location || 'Location not specified' %></p>
+            </div>
+            <span class="match-badge"><%= job.recommendation_score %>%</span>
+          </div>
+          <div class="recommendation-tags">
+            <% (job.recommended_roles || []).slice(0, 3).forEach(role => { %>
+              <span class="chip chip-muted"><%= role %></span>
+            <% }); %>
+          </div>
+          <p class="recommendation-reason"><%= (job.recommendation_reasons || []).join(' • ') || 'Strong match for your resume profile.' %></p>
+          <div class="recommendation-actions">
+            <a class="secondary-btn" href="/jobs/<%= job.id %>">View Job</a>
+            <a class="primary-btn" href="/jobs/<%= job.id %>/resume-analysis">Analyze</a>
+          </div>
+        </article>
+      <% }); %>
+    <% } else { %>
+      <p class="empty-state-copy">Upload your resume to unlock AI recommendations.</p>
+    <% } %>
+  </div>
+</section>
+
+<section class="card resume-insights-card">
+  <h3>How It Works</h3>
+  <ul class="insights-list">
+    <li><strong>Upload Resume:</strong> Add your latest resume for intelligent parsing</li>
+    <li><strong>Skill Detection:</strong> We extract skills, education, experience, and certifications</li>
+    <li><strong>Job Matching:</strong> Click "Analyze Resume" on jobs to see matching and missing skills</li>
+    <li><strong>Recommendations:</strong> Get personalized suggestions to improve your candidacy</li>
+  </ul>
+</section>
+
+<script>
+const uploadArea = document.getElementById('uploadArea');
+const resumeFile = document.getElementById('resumeFile');
+const uploadStatus = document.getElementById('uploadStatus');
+const uploadError = document.getElementById('uploadError');
+const uploadSuccess = document.getElementById('uploadSuccess');
+
+uploadArea.addEventListener('click', () => resumeFile.click());
+
+uploadArea.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadArea.style.borderColor = '#4F46E5';
+  uploadArea.style.backgroundColor = '#f0f0ff';
+});
+
+uploadArea.addEventListener('dragleave', () => {
+  uploadArea.style.borderColor = '#ddd';
+  uploadArea.style.backgroundColor = '#fff';
+});
+
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadArea.style.borderColor = '#ddd';
+  uploadArea.style.backgroundColor = '#fff';
+  const files = e.dataTransfer.files;
+  if (files.length > 0) {
+    uploadResume(files[0]);
+  }
+});
+
+resumeFile.addEventListener('change', (e) => {
+  if (e.target.files.length > 0) {
+    uploadResume(e.target.files[0]);
+  }
+});
+
+function uploadResume(file) {
+  uploadStatus.style.display = 'block';
+  uploadError.style.display = 'none';
+  uploadSuccess.style.display = 'none';
+
+  if (!file) {
+    uploadStatus.style.display = 'none';
+    uploadError.style.display = 'block';
+    uploadError.innerHTML = 'Please upload a resume file.';
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('resume', file);
+
+  fetch('/resume/upload', {
+    method: 'POST',
+    body: formData
+  })
+  .then(res => {
+    // If server returned non-JSON (HTML error), read text and show
+    if (!res.ok) {
+      return res.text().then(t => ({ ok: false, status: res.status, text: t }));
+    }
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      return res.text().then(t => ({ ok: false, status: res.status, text: t }));
+    }
+    return res.json().then(json => ({ ok: true, json }));
+  })
+  .then(obj => {
+    uploadStatus.style.display = 'none';
+    if (!obj.ok) {
+      uploadError.style.display = 'block';
+      // Strip any HTML tags if present
+      const raw = obj.text || 'Upload failed';
+      uploadError.innerHTML = (raw || 'Upload failed').replace(/<[^>]*>/g, '').slice(0, 400);
+      return;
+    }
+
+    const data = obj.json;
+    if (data && data.success) {
+      uploadSuccess.style.display = 'block';
+      uploadSuccess.innerHTML = data.message || 'Resume uploaded successfully. Page will refresh...';
+      setTimeout(() => location.reload(), 1500);
+    } else {
+      uploadError.style.display = 'block';
+      uploadError.innerHTML = (data && data.message) || 'Resume parsing failed';
+    }
+  })
+  .catch(err => {
+    uploadStatus.style.display = 'none';
+    uploadError.style.display = 'block';
+    uploadError.innerHTML = 'Upload failed: ' + (err && err.message ? err.message : 'Network error');
+  });
+}
+</script>

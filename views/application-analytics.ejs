@@ -1,0 +1,240 @@
+<section class="page-head card">
+  <div>
+    <p class="section-label">Intelligence</p>
+    <h2>Application Analytics</h2>
+    <p class="section-copy">Track, analyze, and optimize your entire job application journey.</p>
+  </div>
+</section>
+
+<div class="analytics-grid-main">
+  <div class="metric-cards-grid">
+    <article class="metric-card">
+      <div class="metric-header">
+        <h4>Total Applications</h4>
+        <span class="metric-icon">📊</span>
+      </div>
+      <div class="metric-value"><%= stats.total %></div>
+      <p class="metric-label">All time applications</p>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-header">
+        <h4>Interviews Scheduled</h4>
+        <span class="metric-icon">🎤</span>
+      </div>
+      <div class="metric-value"><%= stats.interview %></div>
+      <p class="metric-label"><%= Math.round((stats.interview / Math.max(1, stats.total)) * 100) %>% of total</p>
+    </article>
+
+    <article class="metric-card metric-card-success">
+      <div class="metric-header">
+        <h4>Offers Received</h4>
+        <span class="metric-icon">🎉</span>
+      </div>
+      <div class="metric-value"><%= stats.offer %></div>
+      <p class="metric-label"><%= stats.accepted %> accepted</p>
+    </article>
+
+    <article class="metric-card metric-card-danger">
+      <div class="metric-header">
+        <h4>Rejections</h4>
+        <span class="metric-icon">❌</span>
+      </div>
+      <div class="metric-value"><%= stats.rejected %></div>
+      <p class="metric-label"><%= Math.round((stats.rejected / Math.max(1, stats.total)) * 100) %>% rejection rate</p>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-header">
+        <h4>Pending</h4>
+        <span class="metric-icon">⏳</span>
+      </div>
+      <div class="metric-value"><%= stats.pending %></div>
+      <p class="metric-label">Awaiting response</p>
+    </article>
+
+    <article class="metric-card">
+      <div class="metric-header">
+        <h4>Success Rate</h4>
+        <span class="metric-icon">📈</span>
+      </div>
+      <div class="metric-value"><%= successRate %>%</div>
+      <p class="metric-label">Interview conversion: <%= interviewConversionRate %>%</p>
+    </article>
+  </div>
+</div>
+
+<div class="analytics-insights-section">
+  <% if (insights && insights.length > 0) { %>
+    <section class="card insights-panel">
+      <h3>📊 Performance Insights</h3>
+      <div class="insights-list">
+        <% insights.forEach(insight => { %>
+          <div class="insight-item insight-<%= insight.type %>">
+            <span class="insight-icon"><%= insight.icon %></span>
+            <div>
+              <p class="insight-title"><%= insight.title %></p>
+              <p class="insight-message"><%= insight.message %></p>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+</div>
+
+<div class="analytics-charts-section">
+  <section class="card chart-container">
+    <h3>📅 Applications Per Week</h3>
+    <canvas id="appsPerWeekChart"></canvas>
+  </section>
+
+  <section class="card chart-container">
+    <h3>🎯 Status Distribution</h3>
+    <canvas id="statusDistributionChart"></canvas>
+  </section>
+
+  <section class="card chart-container">
+    <h3>🔗 Source Effectiveness</h3>
+    <div id="sourceEffectivenessContainer"></div>
+  </section>
+</div>
+
+<section class="card">
+  <h3>⏰ Follow-Up Intelligence</h3>
+  <% if (followUpCount > 0) { %>
+    <div class="followup-alert alert alert-warning">
+      <strong><%= followUpCount %> application<%= followUpCount > 1 ? 's' : '' %> need follow-up!</strong>
+      <p>No response for 7+ days</p>
+    </div>
+    <div class="followup-list">
+      <% followUpApps.slice(0, 5).forEach(app => { %>
+        <div class="followup-item">
+          <div>
+            <h4><%= app.role %></h4>
+            <p><%= app.company %> • Applied <%= Math.floor((Date.now() - new Date(app.date_applied)) / (1000 * 60 * 60 * 24)) %> days ago</p>
+          </div>
+          <button class="followup-btn" onclick="sendFollowUp('<%= app.id %>')">Follow Up</button>
+        </div>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <p class="empty-state">✅ All applications are up to date!</p>
+  <% } %>
+</section>
+
+<section class="card">
+  <h3>📋 Application Timeline</h3>
+  <div class="timeline">
+    <% timeline.slice(0, 10).forEach((app, idx) => { %>
+      <div class="timeline-item">
+        <div class="timeline-marker <%= app.status.toLowerCase() %>"></div>
+        <div class="timeline-content">
+          <h4><%= app.role %></h4>
+          <p><%= app.company %></p>
+          <div class="timeline-meta">
+            <span class="status-badge status-<%= app.status.toLowerCase() %>"><%= app.status %></span>
+            <span class="timeline-date"><%= app.appliedDate %> (<%= app.daysAgo %> days ago)</span>
+          </div>
+          <div class="timeline-actions">
+            <select class="status-select" onchange="updateStatus(<%= app.id %>, this.value)">
+              <option value="">Change status...</option>
+              <option value="Applied" <%= app.status === 'Applied' ? 'selected' : '' %>>Applied</option>
+              <option value="Interview" <%= app.status === 'Interview' ? 'selected' : '' %>>Interview</option>
+              <option value="Offer" <%= app.status === 'Offer' ? 'selected' : '' %>>Offer</option>
+              <option value="Rejected" <%= app.status === 'Rejected' ? 'selected' : '' %>>Rejected</option>
+              <option value="Accepted" <%= app.status === 'Accepted' ? 'selected' : '' %>>Accepted</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+// Applications Per Week Chart
+const appsPerWeekData = <%-appsPerWeek%>;
+const weekCtx = document.getElementById('appsPerWeekChart').getContext('2d');
+new Chart(weekCtx, {
+  type: 'line',
+  data: {
+    labels: appsPerWeekData.map(d => d.week),
+    datasets: [{
+      label: 'Applications',
+      data: appsPerWeekData.map(d => d.count),
+      borderColor: '#4F46E5',
+      backgroundColor: 'rgba(79, 70, 229, 0.1)',
+      fill: true,
+      tension: 0.4,
+      pointRadius: 5,
+      pointBackgroundColor: '#4F46E5',
+      pointBorderColor: '#fff',
+      pointBorderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, max: Math.max(...appsPerWeekData.map(d => d.count)) * 1.2 } }
+  }
+});
+
+// Status Distribution Chart
+const statusData = <%-statusDistribution%>;
+const statusCtx = document.getElementById('statusDistributionChart').getContext('2d');
+new Chart(statusCtx, {
+  type: 'doughnut',
+  data: {
+    labels: statusData.map(s => s.label),
+    datasets: [{
+      data: statusData.map(s => s.value),
+      backgroundColor: statusData.map(s => s.color),
+      borderColor: '#fff',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom' } }
+  }
+});
+
+// Source Effectiveness
+const sourceData = <%-sourceEffectiveness%>;
+const sourceHtml = sourceData.map(s => `
+  <div class="source-item">
+    <div class="source-header">
+      <h4>${s.source}</h4>
+      <span class="source-stats">${s.total} apps • ${s.interviewRate}% interviews</span>
+    </div>
+    <div class="source-bars">
+      <div class="bar-container">
+        <div class="bar" style="width: ${s.interviewRate}%; background: #3B82F6;"></div>
+      </div>
+      <p class="bar-label">Interview Rate</p>
+    </div>
+  </div>
+`).join('');
+document.getElementById('sourceEffectivenessContainer').innerHTML = sourceHtml;
+
+function updateStatus(id, status) {
+  if (!status) return;
+  fetch('/application-analytics/update-status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, status })
+  }).then(r => r.json()).then(data => {
+    if (data.success) {
+      alert('Status updated!');
+      location.reload();
+    }
+  });
+}
+
+function sendFollowUp(id) {
+  alert('Follow-up reminder set! Add your follow-up action to your task manager.');
+}
+</script>

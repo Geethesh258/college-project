@@ -1,0 +1,70 @@
+<section class="page-head card">
+  <div>
+    <p class="section-label">Job Details</p>
+    <h2><%= job.title %></h2>
+    <p class="section-copy"><%= job.company %> • <%= job.location %></p>
+  </div>
+  <a class="secondary-btn" href="/jobs">Back to Jobs</a>
+</section>
+
+<section class="card job-detail-card">
+  <div class="job-detail-meta">
+    <p><strong>Company:</strong> <%= job.company %></p>
+    <p><strong>Title:</strong> <%= job.title %></p>
+    <p><strong>Location:</strong> <%= job.location %></p>
+    <p><strong>Salary:</strong> <%= job.salary || 'Not specified' %></p>
+    <p><strong>Skills:</strong>
+      <% if (job.skills) { %>
+        <% job.skills.split(',').forEach(s => { %>
+          <span class="tag"><%= s.trim() %></span>
+        <% }); %>
+      <% } else { %>
+        None
+      <% } %>
+    </p>
+    <p><strong>Source:</strong> <%= job.source || 'Manual' %></p>
+    <p><strong>Trust Score:</strong> <%= job.trust_score %> (<%= job.trust_label %>)</p>
+    <p><strong>Trust Score:</strong> <%= typeof job.trust_score !== 'undefined' ? job.trust_score : 'N/A' %> (<%= job.trust_label || 'Unknown' %>)</p>
+    <p><strong>Recommendation:</strong> <%= job.ranking_label || 'Low Match' %> • <%= typeof job.final_score !== 'undefined' ? job.final_score : 0 %></p>
+  </div>
+
+  <div class="resume-match-box">
+    <h4>Resume Match Insights</h4>
+    <% if (job.has_resume && job.resume_match) { %>
+      <p><strong>Resume Match Score:</strong> <%= job.resume_match.resume_match_score %>%</p>
+      <p><strong>Matching Skills:</strong> <%= job.resume_match.matching_skills.length ? job.resume_match.matching_skills.join(', ') : 'None' %></p>
+      <p><strong>Missing Skills:</strong> <%= job.resume_match.missing_skills.length ? job.resume_match.missing_skills.join(', ') : 'None' %></p>
+    <% } else { %>
+      <p>Upload your resume to unlock AI matching insights.</p>
+      <a class="secondary-link" href="/resume">Go to Resume Lab</a>
+    <% } %>
+  </div>
+
+  <div class="job-description-box">
+    <h4>Job Description</h4>
+    <p class="job-description"><%= job.job_description || 'No description available' %></p>
+  </div>
+
+  <div class="job-actions">
+    <form action="/applications/add" method="POST">
+      <input type="hidden" name="job_id" value="<%= job.id %>">
+      <input type="hidden" name="company" value="<%= job.company %>">
+      <input type="hidden" name="role" value="<%= job.title %>">
+      <button class="primary-btn" type="submit">Apply</button>
+    </form>
+
+    <% if (job.apply_link) { %>
+      <a class="secondary-btn" href="<%= job.apply_link %>" target="_blank" rel="noopener noreferrer">Open Link</a>
+    <% } %>
+
+    <a href="/jobs/<%= job.id %>/interview-prep" class="primary-btn">
+      🎤 Interview Prep
+    </a>
+
+    <a href="/jobs/<%= job.id %>/resume-analysis" class="secondary-btn">
+      Analyze Resume
+    </a>
+
+    <a class="secondary-btn" href="/jobs">Back to Jobs</a>
+  </div>
+</section>
