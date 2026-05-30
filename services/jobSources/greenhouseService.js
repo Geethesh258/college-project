@@ -4,15 +4,19 @@
  */
 
 const https = require('https');
-const { cleanJobDescription } = require('../normalizationHelper');
+const { cleanJobDescription, matchesSearchText, matchesLocationText } = require('../normalizationHelper');
+const { sanitizeUtf8Text } = require('../../utils/helpers');
 
 const DEFAULT_GREENHOUSE_COMPANIES = ['stripe', 'notion', 'coinbase', 'plaid'];
 
 function requestJson(url) {
   return new Promise((resolve, reject) => {
+    console.log(`[Greenhouse] API request: ${url}`);
     https
       .get(url, res => {
+        res.setEncoding('utf8');
         let body = '';
+        console.log(`[Greenhouse] API status: ${res.statusCode} (${url})`);
 
         res.on('data', chunk => {
           body += chunk;
@@ -65,23 +69,16 @@ function normalizeSkillsFromText(text = '') {
 }
 
 function matchesKeyword(job, keyword) {
-  if (!keyword) return true;
-
-  const search = normalizeText(keyword);
-  const title = normalizeText(job.title);
-  const location = normalizeText(job.location || '');
-  const description = normalizeText(job.job_description || '');
-  const skills = normalizeText(job.skills || '');
-
-  return [title, location, description, skills].some(field => field.includes(search));
+  return matchesSearchText([
+    job.title,
+    job.location || '',
+    job.job_description || '',
+    job.skills || ''
+  ], keyword);
 }
 
 function matchesLocation(job, locationFilter) {
-  if (!locationFilter) return true;
-
-  const search = normalizeText(locationFilter);
-  const location = normalizeText(job.location || '');
-  return location.includes(search);
+  return matchesLocationText([job.location || ''], locationFilter);
 }
 
 function extractApplyLink(job, company) {
@@ -128,15 +125,15 @@ function normalizeGreenhouseJob(job, company) {
   const combinedSkills = normalizeSkillsFromText(`${job.title || ''} ${cleanedDescription}`);
 
   return {
-    title: String(job.title || '').trim(),
-    company,
-    location: String(locationName).trim(),
+    title: sanitizeUtf8Text(job.title || ''),
+    company: sanitizeUtf8Text(company || ''),
+    location: sanitizeUtf8Text(locationName || ''),
     salary: '',
     experience: '',
     skills: combinedSkills.join(', '),
     job_description: cleanedDescription,
     source: 'greenhouse',
-    apply_link: extractApplyLink(job, company)
+    apply_link: sanitizeUtf8Text(extractApplyLink(job, company) || '')
   };
 }
 
@@ -195,20 +192,37 @@ async function fetchJobsFromGreenhouse(options = {}) {
     );
 
     const allJobs = jobsByCompany.flat().filter(Boolean);
+    const rawCount = allJobs.length;
 
     if (allJobs.length === 0) {
       console.log('[Greenhouse] Empty response from all companies');
-      return [];
+      const empty = [];
+      empty.rawCount = 0;
+      empty.filteredCount = 0;
+      empty.apiUrl = `https://boards-api.greenhouse.io/v1/boards/${companyList.join(',')}/jobs?content=true`;
+      empty.status = 'success';
+      return empty;
     }
 
     const filteredJobs = allJobs.filter(job => matchesKeyword(job, keywords) && matchesLocation(job, location));
 
     console.log(`[Greenhouse] Jobs matched filters: ${filteredJobs.length} of ${allJobs.length}`);
 
-    return filteredJobs.slice(0, limit);
+    const output = filteredJobs.slice(0, limit);
+    output.rawCount = rawCount;
+    output.filteredCount = filteredJobs.length;
+    output.apiUrl = `https://boards-api.greenhouse.io/v1/boards/${companyList.join(',')}/jobs?content=true`;
+    output.status = 'success';
+    return output;
   } catch (error) {
     console.error(`[Greenhouse] Fatal error: ${error.message}`);
-    return [];
+    const empty = [];
+    empty.rawCount = 0;
+    empty.filteredCount = 0;
+    empty.apiUrl = `https://boards-api.greenhouse.io/v1/boards/${companyList.join(',')}/jobs?content=true`;
+    empty.status = 'error';
+    empty.error = error.message;
+    return empty;
   }
 }
 

@@ -15,6 +15,7 @@ const { cleanJobDescription } = require('../services/normalizationHelper');
  */
 router.get('/', aggregationController.showAggregationStatus);
 router.post('/sources', aggregationController.updateSourceSettings);
+router.get('/debug', aggregationController.debugAggregation);
 
 /**
  * POST /aggregation/run

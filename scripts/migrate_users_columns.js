@@ -4,7 +4,6 @@ const pool = require('../config/database');
   const connection = await pool.getConnection();
   try {
     const requiredCols = [
-      {name:'full_name', type: 'VARCHAR(255) DEFAULT ""'},
       {name:'name', type: 'VARCHAR(255) DEFAULT ""'},
       {name:'email', type: 'VARCHAR(255) NULL'},
       {name:'password', type: 'VARCHAR(255) NULL'},

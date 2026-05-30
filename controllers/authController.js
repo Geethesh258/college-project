@@ -26,12 +26,14 @@ exports.register = async (req, res, next) => {
     }
 
     try {
-      const created = await User.create({ name, full_name: name, email, password });
+      const created = await User.create({ name, email, password });
       req.flash('success', 'Account created. You can now login.');
       return res.redirect('/auth/login');
     } catch (e) {
       // handle duplicate or validation errors
-      req.flash('errors', [e.message || 'Registration failed']);
+      console.error('Registration error:', e);
+      const message = e && (e.sqlMessage || e.code) ? 'Something went wrong' : (e.message || 'Registration failed');
+      req.flash('errors', [message]);
       req.flash('old', { name, email });
       return res.redirect('/auth/register');
     }
@@ -66,7 +68,13 @@ exports.login = async (req, res, next) => {
 
     // Create session
     req.session.userId = user.id;
-    req.session.user = { id: user.id, name: user.full_name || user.name || '', email: user.email };
+    req.session.user = {
+      id: user.id,
+      name: user.display_name || user.name || user.full_name || 'User',
+      display_name: user.display_name || user.name || user.full_name || 'User',
+      email: user.email,
+      avatar: user.avatar || ''
+    };
     return res.redirect('/dashboard');
   } catch (error) {
     next(error);

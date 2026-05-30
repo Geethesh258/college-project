@@ -53,7 +53,7 @@ exports.updateProfile = async (req, res, next) => {
     if (!userId) return res.redirect('/auth/login');
     
     const profile = {
-      full_name: req.body.full_name || '',
+      name: req.body.name || req.body.full_name || '',
       headline: req.body.headline || '',
       bio: req.body.bio || '',
       phone: req.body.phone || '',

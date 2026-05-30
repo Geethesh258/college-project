@@ -119,17 +119,19 @@ class Job {
   static async addJob(jobData) {
     const connection = await pool.getConnection();
     try {
+      const displayText = value => helpers.sanitizeUtf8Text(value || '');
+
       // Normalize inputs
-      const title = helpers.normalizeText(jobData.title || '');
-      const company = helpers.normalizeText(jobData.company || '');
-      const location = helpers.normalizeText(jobData.location || '');
-      const salary = String(jobData.salary || '').trim();
-      const experience = helpers.normalizeText(jobData.experience || '');
+      const title = displayText(jobData.title || '');
+      const company = displayText(jobData.company || '');
+      const location = displayText(jobData.location || '');
+      const salary = displayText(jobData.salary || '');
+      const experience = displayText(jobData.experience || '');
       const skillsArr = helpers.normalizeSkills(jobData.skills || '');
       const skills = skillsArr.join(', ');
-      const job_description = String(jobData.job_description || '').trim();
-      const source = helpers.normalizeText(jobData.source || '');
-      const apply_link = String(jobData.apply_link || '').trim();
+      const job_description = displayText(jobData.job_description || '');
+      const source = displayText(jobData.source || '');
+      const apply_link = displayText(jobData.apply_link || '');
 
       const [result] = await connection.query(
         `INSERT INTO jobs (

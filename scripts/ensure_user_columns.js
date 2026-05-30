@@ -15,7 +15,6 @@ async function ensureColumns() {
 
     // Define required columns
     const requiredColumns = [
-      { name: 'full_name', type: 'VARCHAR(255)', default: 'NULL' },
       { name: 'name', type: 'VARCHAR(255)', default: 'NULL' },
       { name: 'email', type: 'VARCHAR(255)', default: 'NULL' },
       { name: 'password', type: 'VARCHAR(255)', default: 'NULL' },

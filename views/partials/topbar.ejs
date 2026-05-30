@@ -42,22 +42,14 @@
     <div class="dropdown">
       <button class="profile-button" id="profile-dropdown-btn">
         <div class="avatar">
-          <% if (user && user.full_name) { %>
-            <%= user.full_name.substring(0, 2).toUpperCase() %>
-          <% } else { %>
-            U
-          <% } %>
+          <%= currentUserInitials || 'U' %>
         </div>
         <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
       </button>
       <div class="dropdown-menu" id="profile-dropdown-menu" style="display: none;">
         <div style="padding: var(--spacing-3) var(--spacing-4); border-bottom: 1px solid var(--border-primary);">
           <p style="margin: 0 0 var(--spacing-1) 0; font-weight: 600; color: var(--text-primary);">
-            <% if (user && user.full_name) { %>
-              <%= user.full_name %>
-            <% } else { %>
-              User
-            <% } %>
+            <%= currentUserName || 'User' %>
           </p>
           <p style="margin: 0; font-size: var(--font-size-xs); color: var(--text-secondary);">
             <% if (user && user.email) { %>

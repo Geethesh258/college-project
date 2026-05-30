@@ -38,6 +38,10 @@ app.use((req, res, next) => {
   res.locals.activePage = '';
   res.locals.title = app.locals.appTitle;
   res.locals.user = req.session && req.session.user ? req.session.user : null;
+  const sessionUser = res.locals.user;
+  const currentUserName = sessionUser ? (sessionUser.display_name || sessionUser.name || sessionUser.full_name || 'User') : 'User';
+  res.locals.currentUserName = currentUserName;
+  res.locals.currentUserInitials = currentUserName.slice(0, 2).toUpperCase();
   res.locals.flash = {
     success: req.flash('success'),
     errors: req.flash('errors')
@@ -81,9 +85,19 @@ app.use('/notifications', notificationRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  console.error(err);
+  console.error(err && err.stack ? err.stack : err);
+  console.error('[Request error]', err.stack || err.message || err);
+  if (err && err.sqlMessage) {
+    console.error('[SQL error]', {
+      code: err.code,
+      errno: err.errno,
+      sqlMessage: err.sqlMessage,
+      sql: err.sql
+    });
+  }
   res.status(err.status || 500).render('error', {
-    message: err.message || 'Internal Server Error',
+    message: err.status === 404 ? 'Page Not Found' : 'Something went wrong',
     error: process.env.NODE_ENV === 'development' ? err : {}
   });
 });

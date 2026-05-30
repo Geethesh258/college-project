@@ -7,15 +7,51 @@ const { aggregateJobs } = require('../services/aggregatorService');
 const { getSourceCatalog, updateEnabledSources } = require('../services/jobSourceConfigService');
 const { getSourceHealthSnapshot } = require('../services/jobSourceHealthService');
 
+function resolveSearchKeywords(body = {}) {
+  return String(body.keywords || body.title || body.job_title || '').trim();
+}
+
+function readBooleanField(body = {}, fieldName) {
+  return body[fieldName] === 'on' || body[fieldName] === '1' || body[fieldName] === 'true' || body[fieldName] === true;
+}
+
 /**
  * GET /aggregation/status
  * Display aggregation status page
  */
 exports.showAggregationStatus = async (req, res, next) => {
   try {
-    const sourceCatalog = await getSourceCatalog();
-    const enabledSources = sourceCatalog.filter(source => Number(source.enabled) === 1).map(source => source.source_key);
-    const sourceHealth = await getSourceHealthSnapshot();
+    let sourceCatalog = [];
+    let sourceHealth = [];
+    let dataNotice = '';
+
+    try {
+      sourceCatalog = await getSourceCatalog();
+    } catch (catalogError) {
+      console.error(catalogError);
+      console.error(catalogError.stack);
+      dataNotice = 'No aggregation data available yet.';
+      sourceCatalog = [];
+    }
+
+    let enabledSources = [];
+    try {
+      enabledSources = (Array.isArray(sourceCatalog) ? sourceCatalog : []).filter(source => Number(source.enabled) === 1).map(source => source.source_key);
+    } catch (enabledError) {
+      console.error(enabledError);
+      console.error(enabledError.stack);
+      enabledSources = [];
+    }
+
+    try {
+      sourceHealth = await getSourceHealthSnapshot();
+    } catch (healthError) {
+      console.error(healthError);
+      console.error(healthError.stack);
+      dataNotice = dataNotice || 'No aggregation data available yet.';
+      sourceHealth = [];
+    }
+
     const schedulerStatus = req.app && req.app.locals && req.app.locals.scheduler
       ? req.app.locals.scheduler.getStatus()
       : null;
@@ -25,12 +61,15 @@ exports.showAggregationStatus = async (req, res, next) => {
       activePage: 'aggregation',
       successMessage: req.query.success || '',
       errorMessage: req.query.error || '',
-      sourceCatalog,
-      enabledSources,
+      sourceCatalog: Array.isArray(sourceCatalog) ? sourceCatalog : [],
+      enabledSources: Array.isArray(enabledSources) ? enabledSources : [],
       schedulerStatus,
-      sourceHealth
+      sourceHealth: Array.isArray(sourceHealth) ? sourceHealth : [],
+      dataNotice
     });
   } catch (error) {
+    console.error(error);
+    console.error(error.stack);
     next(error);
   }
 };
@@ -55,7 +94,7 @@ exports.updateSourceSettings = async (req, res) => {
     return res.redirect('/aggregation?success=Source settings saved successfully');
   } catch (error) {
     console.error('[Controller] Source settings update error:', error);
-    return res.redirect(`/aggregation?error=Unable to save source settings: ${error.message}`);
+    return res.redirect('/aggregation?error=Something went wrong');
   }
 };
 
@@ -110,10 +149,24 @@ exports.runAggregation = async (req, res, next) => {
 
     const options = {
       sources: sources,
-      keywords: String(req.body.keywords || '').trim(),
+      keywords: resolveSearchKeywords(req.body),
       location: String(req.body.location || '').trim(),
+      disableTitleFilter: readBooleanField(req.body, 'disable_title_filter'),
+      strictMode: readBooleanField(req.body, 'strict_mode'),
+      enforceLocation: readBooleanField(req.body, 'enforce_location'),
+      disableLocationFilter: readBooleanField(req.body, 'disable_location_filter'),
+      includeRemoteJobs: readBooleanField(req.body, 'include_remote_jobs'),
+      remoteOnly: readBooleanField(req.body, 'remote_only'),
+      ignoreLocationFilter: readBooleanField(req.body, 'ignore_location_filter'),
       limit: parseInt(req.body.limit) || 10
     };
+
+    console.log('[Controller] Aggregation request:', {
+      keywords: options.keywords,
+      location: options.location,
+      sources: options.sources,
+      limit: options.limit
+    });
 
     if (greenhouseCompanies.length > 0) {
       options.greenhouseCompanies = greenhouseCompanies;
@@ -137,7 +190,7 @@ exports.runAggregation = async (req, res, next) => {
     res.redirect(`/aggregation?success=Aggregation completed: ${result.inserted} jobs added, ${result.duplicates} duplicates skipped`);
   } catch (error) {
     console.error('[Controller] Aggregation error:', error);
-    res.redirect(`/aggregation?error=Aggregation failed: ${error.message}`);
+    res.redirect('/aggregation?error=Something went wrong');
   }
 };
 
@@ -169,27 +222,56 @@ exports.runAggregationJson = async (req, res) => {
 
     const options = {
       sources: sources,
-      keywords: String(req.body.keywords || '').trim(),
+      keywords: resolveSearchKeywords(req.body),
       location: String(req.body.location || '').trim(),
+      disableTitleFilter: readBooleanField(req.body, 'disable_title_filter'),
+      strictMode: readBooleanField(req.body, 'strict_mode'),
+      enforceLocation: readBooleanField(req.body, 'enforce_location'),
+      disableLocationFilter: readBooleanField(req.body, 'disable_location_filter'),
+      includeRemoteJobs: readBooleanField(req.body, 'include_remote_jobs'),
+      remoteOnly: readBooleanField(req.body, 'remote_only'),
+      ignoreLocationFilter: readBooleanField(req.body, 'ignore_location_filter'),
       limit: parseInt(req.body.limit) || 10
     };
+
+    console.log('[Controller] Aggregation JSON request:', {
+      keywords: options.keywords,
+      location: options.location,
+      sources: options.sources,
+      limit: options.limit
+    });
 
     const result = await aggregateJobs(options);
 
     return res.json({
       status: 'success',
       fetched: result.fetched,
+      titleMatched: result.titleMatched,
+      locationMatched: result.locationMatched,
+      remoteMatched: result.remoteMatched || 0,
       normalized: result.normalized,
       duplicates: result.duplicates,
       inserted: result.inserted,
       failed: result.failed,
+      message: result.message || '',
+      fetchedJobs: result.fetchedJobs || (result.metadata && result.metadata.fetchedJobs) || [],
+      filteredJobs: result.filteredJobs || (result.metadata && result.metadata.filteredJobs) || [],
+      stats: result.stats || {
+        fetched: result.fetched,
+        titleMatched: result.titleMatched,
+        locationMatched: result.locationMatched,
+        remoteMatched: result.remoteMatched || 0,
+        inserted: result.inserted,
+        duplicates: result.duplicates,
+        failed: result.failed
+      },
       jobs: (result.metadata && result.metadata.insertedJobs) || [],
       uniqueJobs: (result.metadata && result.metadata.uniqueJobs) || [],
       metadata: result.metadata || {}
     });
   } catch (error) {
     console.error('[Controller] Aggregation JSON error:', error);
-    return res.status(500).json({ status: 'error', message: error.message });
+    return res.status(500).json({ status: 'error', message: 'Something went wrong' });
   }
 };
 
@@ -203,6 +285,53 @@ exports.getLogs = async (req, res) => {
   res.json({
     status: 'success',
     message: 'Check server console for aggregation logs'
+  });
+};
+
+exports.debugAggregation = async (req, res) => {
+  const pool = require('../config/database');
+
+  const checkTable = async (tableName) => {
+    try {
+      const [rows] = await pool.query('SHOW TABLES LIKE ?', [tableName]);
+      return rows.length > 0 ? 'working' : 'missing';
+    } catch (error) {
+      console.error(error);
+      console.error(error.stack);
+      return 'error';
+    }
+  };
+
+  const [jobsTable, aggregationLogsTable, sourceSettingsTable, sourceCatalog] = await Promise.all([
+    checkTable('jobs'),
+    checkTable('aggregation_logs'),
+    checkTable('source_settings'),
+    getSourceCatalog().catch(error => {
+      console.error(error);
+      console.error(error.stack);
+      return [];
+    })
+  ]);
+
+  let fetchedJobsCount = 0;
+  try {
+    const [rows] = await pool.query('SELECT COUNT(*) AS count FROM jobs');
+    fetchedJobsCount = rows && rows[0] ? Number(rows[0].count || 0) : 0;
+  } catch (error) {
+    console.error(error);
+    console.error(error.stack);
+  }
+
+  return res.json({
+    route: 'working',
+    database: jobsTable === 'working' ? 'working' : 'error',
+    sources: Array.isArray(sourceCatalog) && sourceCatalog.length > 0 ? 'working' : 'error',
+    fetchedJobs: fetchedJobsCount,
+    tables: {
+      jobs: jobsTable,
+      aggregation_logs: aggregationLogsTable,
+      source_settings: sourceSettingsTable
+    }
   });
 };
 

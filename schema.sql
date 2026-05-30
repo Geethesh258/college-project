@@ -3,11 +3,33 @@ USE job_automation;
 
 CREATE TABLE IF NOT EXISTS users (
   id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) DEFAULT '',
+  email VARCHAR(255) UNIQUE,
+  password VARCHAR(255),
+  avatar VARCHAR(255) DEFAULT '',
+  bio TEXT,
+  headline VARCHAR(255),
+  phone VARCHAR(20),
+  linkedin VARCHAR(255),
+  github VARCHAR(255),
+  portfolio VARCHAR(255),
   role_preferences TEXT,
   skills TEXT,
   experience INT,
   salary_range VARCHAR(255),
-  location VARCHAR(255)
+  location VARCHAR(255),
+  resume_file VARCHAR(500),
+  resume_uploaded_at TIMESTAMP NULL DEFAULT NULL,
+  provider VARCHAR(50) DEFAULT 'local',
+  google_id VARCHAR(255) DEFAULT NULL,
+  github_id VARCHAR(255) DEFAULT NULL,
+  reset_token VARCHAR(255) DEFAULT NULL,
+  reset_expires DATETIME DEFAULT NULL,
+  timezone VARCHAR(50) DEFAULT 'UTC',
+  notification_preferences TEXT,
+  theme_preference VARCHAR(20) DEFAULT 'light',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE IF NOT EXISTS jobs (

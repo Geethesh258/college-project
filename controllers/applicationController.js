@@ -10,22 +10,20 @@ const pool = require('../config/database');
 
 exports.addApplication = async (req, res, next) => {
   try {
-    const jobId = Number(req.body.job_id);
+    const jobId = req.body.job_id !== undefined && req.body.job_id !== '' ? Number(req.body.job_id) : null;
     const companyFromBody = (req.body.company || '').trim();
     const roleFromBody = (req.body.role || '').trim();
+    const status = (req.body.status || 'Applied').trim();
+    const returnTo = String(req.body.return_to || '').trim() || '/jobs';
 
-    if (!jobId) {
-      return res.redirect('/jobs?appError=Unable to add application. Missing job id.');
-    }
-
-    const job = await Job.getById(jobId).catch(() => null);
+    const job = jobId ? await Job.getById(jobId).catch(() => null) : null;
 
     // Allow company/role to be filled from job record when body fields are empty
     const company = companyFromBody || (job && job.company) || '';
     const role = roleFromBody || (job && job.title) || '';
 
     if (!company || !role) {
-      return res.redirect('/jobs?appError=Unable to add application. Missing job details.');
+      return res.redirect(`${returnTo}?appError=Unable to add application. Missing job details.`);
     }
 
     const userId = (req.user && req.user.id) || null;
@@ -44,7 +42,7 @@ exports.addApplication = async (req, res, next) => {
       company: company || (job && job.company) || '',
       role: role || (job && job.title) || '',
       date_applied: new Date().toISOString().slice(0, 10),
-      status: 'Applied',
+      status,
       ats_score: atsAnalysis ? atsAnalysis.atsScore : null,
       company_logo: job && job.company_logo ? job.company_logo : null,
       salary: job && job.salary ? job.salary : null,
@@ -52,9 +50,11 @@ exports.addApplication = async (req, res, next) => {
       user_id: userId
     });
 
-    await RecommendationEvent.logEvent('application_applied', jobId, { company, role }).catch(() => {});
+    const eventName = status.toLowerCase() === 'saved' ? 'application_saved' : 'application_applied';
+    await RecommendationEvent.logEvent(eventName, jobId, { company, role }).catch(() => {});
 
-    return res.redirect('/jobs?appSuccess=Application added successfully.');
+    const successMessage = status.toLowerCase() === 'saved' ? 'Job saved to applications successfully.' : 'Application added successfully.';
+    return res.redirect(`${returnTo}?appSuccess=${encodeURIComponent(successMessage)}`);
   } catch (error) {
     return next(error);
   }
@@ -334,6 +334,45 @@ exports.getAnalytics = async (req, res, next) => {
       totals,
       topCompanies
     });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+// POST /applications/track-apply
+// Adds an application record (status=Applied) and redirects the user to the external apply URL
+exports.trackAndApply = async (req, res, next) => {
+  try {
+    const jobId = req.body.job_id ? Number(req.body.job_id) : null;
+    const applyUrl = String(req.body.apply_url || req.body.applyUrl || '').trim();
+    const returnTo = String(req.body.return_to || '/jobs').trim();
+
+    const job = jobId ? await Job.getById(jobId).catch(() => null) : null;
+    const company = (req.body.company || '') || (job && job.company) || '';
+    const role = (req.body.role || '') || (job && job.title) || '';
+
+    // Create application record but do not block redirect
+    try {
+      await Application.addApplication({
+        job_id: jobId,
+        company: company,
+        role: role,
+        date_applied: new Date().toISOString().slice(0,10),
+        status: 'Applied',
+        company_logo: job && job.company_logo ? job.company_logo : null,
+        salary: job && job.salary ? job.salary : null,
+        recruiter_info: job && job.source ? { source: job.source } : null,
+        user_id: (req.user && req.user.id) || null
+      });
+    } catch (e) {
+      console.error('[Application] trackAndApply: failed to record application', e && e.message);
+    }
+
+    if (applyUrl) {
+      return res.redirect(applyUrl);
+    }
+
+    return res.redirect(returnTo);
   } catch (err) {
     return next(err);
   }

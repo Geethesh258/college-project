@@ -4,11 +4,16 @@
  */
 
 const https = require('https');
+const { matchesSearchText, matchesLocationText } = require('../normalizationHelper');
+const { sanitizeUtf8Text } = require('../../utils/helpers');
 
 function requestJson(url) {
   return new Promise((resolve, reject) => {
+    console.log(`[RemoteOK] API request: ${url}`);
     https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0 JobAutomationSystem' } }, res => {
+      res.setEncoding('utf8');
       let body = '';
+      console.log(`[RemoteOK] API status: ${res.statusCode} (${url})`);
       res.on('data', chunk => { body += chunk; });
       res.on('end', () => {
         if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -37,17 +42,17 @@ function extractDescription(job) {
 }
 
 function matchesKeyword(job, keyword) {
-  if (!keyword) return true;
-  const search = normalizeText(keyword);
-  return [job.position, job.company, job.location, job.tags?.join(' '), job.description]
-    .map(normalizeText)
-    .some(field => field.includes(search));
+  return matchesSearchText([
+    job.position,
+    job.company,
+    job.location,
+    job.tags?.join(' '),
+    job.description
+  ], keyword);
 }
 
 function matchesLocation(job, locationFilter) {
-  if (!locationFilter) return true;
-  const search = normalizeText(locationFilter);
-  return normalizeText(job.location).includes(search);
+  return matchesLocationText([job.location], locationFilter);
 }
 
 async function fetchJobsFromRemoteOk(options = {}) {
@@ -58,27 +63,39 @@ async function fetchJobsFromRemoteOk(options = {}) {
   try {
     const response = await requestJson(url);
     const jobs = Array.isArray(response) ? response.slice(1) : [];
+    console.log(`[RemoteOK] Raw jobs returned: ${jobs.length}`);
 
     const filtered = jobs
       .filter(job => job && job.position && job.company)
       .filter(job => matchesKeyword(job, keywords) && matchesLocation(job, location))
       .map(job => ({
-        title: String(job.position || '').trim(),
-        company: String(job.company || '').trim(),
-        location: String(job.location || 'remote').trim(),
-        salary: String(job.salary || '').trim(),
+        title: sanitizeUtf8Text(job.position || ''),
+        company: sanitizeUtf8Text(job.company || ''),
+        location: sanitizeUtf8Text(job.location || 'remote'),
+        salary: sanitizeUtf8Text(job.salary || ''),
         experience: '',
-        skills: Array.isArray(job.tags) ? job.tags.join(', ') : '',
-        job_description: extractDescription(job),
+        skills: Array.isArray(job.tags) ? job.tags.map(tag => sanitizeUtf8Text(tag || '')).join(', ') : '',
+        job_description: sanitizeUtf8Text(extractDescription(job)),
         source: 'remoteok',
-        apply_link: job.url || job.apply_url || ''
+        apply_link: sanitizeUtf8Text(job.url || job.apply_url || '')
       }));
 
     console.log(`[RemoteOK] Matched ${filtered.length} jobs`);
-    return filtered.slice(0, limit);
+    const output = filtered.slice(0, limit);
+    output.rawCount = jobs.length;
+    output.filteredCount = filtered.length;
+    output.apiUrl = url;
+    output.status = 'success';
+    return output;
   } catch (error) {
     console.error(`[RemoteOK] Fatal error: ${error.message}`);
-    return [];
+    const empty = [];
+    empty.rawCount = 0;
+    empty.filteredCount = 0;
+    empty.apiUrl = url;
+    empty.status = 'error';
+    empty.error = error.message;
+    return empty;
   }
 }
 

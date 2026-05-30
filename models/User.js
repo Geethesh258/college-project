@@ -8,12 +8,24 @@ function isValidEmail(email) {
 }
 
 class User {
+  static getDisplayName(user) {
+    return user?.full_name || user?.name || 'User';
+  }
+
+  static decorateUser(user) {
+    if (!user) return null;
+    return {
+      ...user,
+      display_name: User.getDisplayName(user)
+    };
+  }
+
   static async getAllUsers() {
     try {
       const connection = await pool.getConnection();
       const [users] = await connection.query('SELECT * FROM users LIMIT 10');
       connection.release();
-      return users;
+      return users.map(user => User.decorateUser(user));
     } catch (error) {
       if (error.code === 'ER_NO_SUCH_TABLE') return [];
       throw error;
@@ -24,7 +36,7 @@ class User {
     const connection = await pool.getConnection();
     try {
       const [rows] = await connection.query('SELECT * FROM users WHERE id = ? LIMIT 1', [id]);
-      return rows[0] || null;
+      return User.decorateUser(rows[0] || null);
     } finally {
       connection.release();
     }
@@ -35,7 +47,7 @@ class User {
     const connection = await pool.getConnection();
     try {
       const [rows] = await connection.query('SELECT * FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1', [email]);
-      return rows[0] || null;
+      return User.decorateUser(rows[0] || null);
     } finally {
       connection.release();
     }
@@ -46,7 +58,7 @@ class User {
     const connection = await pool.getConnection();
     try {
       const [rows] = await connection.query('SELECT * FROM users WHERE google_id = ? LIMIT 1', [googleId]);
-      return rows[0] || null;
+      return User.decorateUser(rows[0] || null);
     } finally {
       connection.release();
     }
@@ -57,7 +69,7 @@ class User {
     const connection = await pool.getConnection();
     try {
       const [rows] = await connection.query('SELECT * FROM users WHERE github_id = ? LIMIT 1', [githubId]);
-      return rows[0] || null;
+      return User.decorateUser(rows[0] || null);
     } finally {
       connection.release();
     }
@@ -76,10 +88,9 @@ class User {
 
       const [result] = await connection.query(
         `INSERT INTO users (
-          full_name, name, email, password, provider, google_id, github_id, avatar, linkedin, github, portfolio, role_preferences, skills, experience, salary_range, location, reset_token, reset_expires, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, CURRENT_TIMESTAMP)`,
+          name, email, password, provider, google_id, github_id, avatar, linkedin, github, portfolio, role_preferences, skills, experience, salary_range, location, reset_token, reset_expires, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, CURRENT_TIMESTAMP)`,
         [
-          user.full_name || user.name || '',
           user.name || user.full_name || '',
           user.email,
           hashed,
@@ -123,7 +134,7 @@ class User {
     const connection = await pool.getConnection();
     try {
       const [rows] = await connection.query('SELECT * FROM users WHERE reset_token = ? AND reset_expires > NOW() LIMIT 1', [token]);
-      return rows[0] || null;
+      return User.decorateUser(rows[0] || null);
     } finally {
       connection.release();
     }
@@ -145,7 +156,7 @@ class User {
     try {
       // Build dynamic UPDATE query based on provided fields
       const allowedFields = [
-        'full_name', 'name', 'bio', 'headline', 'phone',
+        'name', 'bio', 'headline', 'phone',
         'linkedin', 'github', 'portfolio', 'role_preferences', 'skills',
         'experience', 'salary_range', 'location', 'resume_file', 'resume_uploaded_at',
         'avatar', 'timezone', 'notification_preferences', 'theme_preference'

@@ -6,12 +6,115 @@
   </div>
 </section>
 
+<!-- Aggregation Search Form -->
+<section class="card aggregation-card" style="margin-top: 1rem;">
+  <h3>Fetch Jobs</h3>
+  <p class="section-copy">Enter a job title or keywords and optional location to fetch live jobs from enabled sources.</p>
+
+  <form class="aggregation-form" action="#" method="POST" style="margin-top:0.75rem; display:grid; gap:0.75rem; grid-template-columns: 1fr 220px; align-items:center;">
+    <div style="display:flex; gap:0.75rem;">
+      <input type="text" name="keywords" class="form-input" placeholder="Job title or keywords (e.g., frontend developer)">
+      <input type="text" name="location" class="form-input" placeholder="Location (e.g., Remote, San Francisco)">
+      <input type="hidden" name="return_to" value="/aggregation">
+    </div>
+    <div style="display:flex; gap:0.5rem; align-items:center; justify-content:flex-end;">
+      <label style="display:flex; gap:0.35rem; align-items:center; font-size:0.9rem;"><input type="checkbox" name="strict_mode">Strict Mode</label>
+      <label style="display:flex; gap:0.35rem; align-items:center; font-size:0.9rem;"><input type="checkbox" name="enforce_location">Enforce Location</label>
+      <label style="display:flex; gap:0.35rem; align-items:center; font-size:0.9rem;"><input type="checkbox" name="ignore_location_filter">Ignore Location</label>
+      <label style="display:flex; gap:0.35rem; align-items:center; font-size:0.9rem;"><input type="checkbox" name="remote_only">Remote Only</label>
+      <label style="display:flex; gap:0.35rem; align-items:center; font-size:0.9rem;"><input type="checkbox" name="disable_title_filter">Flexible Mode</label>
+      <button class="primary-btn" type="submit">Search</button>
+      <button type="button" id="clear-filters-btn" class="btn btn-ghost">Clear Filters</button>
+      <button type="button" id="reset-search-btn" class="btn btn-ghost">Reset</button>
+    </div>
+  </form>
+</section>
+
+<!-- Aggregation Results & Filters -->
+<section class="card aggregation-card" id="aggregation-results" style="margin-top:1rem; display:block;">
+  <div id="aggregation-progress" style="display:none; margin-bottom:0.75rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+      <div style="flex:1; background:#eef2ff; border-radius:8px; overflow:hidden; height:12px;">
+        <div id="progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg,#60a5fa,#06b6d4);"></div>
+      </div>
+      <div style="min-width:220px; text-align:right; font-weight:600;" id="progress-status">Idle</div>
+    </div>
+    <div style="margin-top:0.5rem; color:var(--text-secondary);" id="progress-counts"></div>
+  </div>
+
+  <div id="aggregation-summary" style="display:none; margin-bottom:0.75rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+      <div id="results-summary-copy" style="font-weight:700;"></div>
+      <span id="exact-matches-count" style="display:none;">0</span>
+      <span id="related-matches-count" style="display:none;">0</span>
+      <span id="fetched-jobs-count" style="display:none;">0</span>
+      <span id="fetched-summary-copy" style="display:none;"></span>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <select id="filter-source" style="padding:0.4rem;">
+          <option value="">All sources</option>
+        </select>
+        <select id="filter-remote" style="padding:0.4rem;">
+          <option value="">Any</option>
+          <option value="remote">Remote</option>
+          <option value="onsite">Onsite</option>
+        </select>
+        <select id="sort-by" style="padding:0.4rem;">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="best_match">Best Match</option>
+          <option value="highest_salary">Highest Salary</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="aggregation-view-controls" style="display:none; margin-bottom:0.75rem;">
+    <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+      <button id="show-exact-matches-btn" class="btn btn-ghost">Exact Matches</button>
+      <button id="show-related-matches-btn" class="btn btn-ghost">Related Matches</button>
+      <button id="show-fetched-jobs-btn" class="btn btn-ghost">All Fetched</button>
+      <span id="all-count-pill" style="margin-left:0.5rem; font-weight:600;"></span>
+      <span id="exact-count-pill" style="font-weight:600;"></span>
+      <span id="related-count-pill" style="font-weight:600;"></span>
+    </div>
+  </div>
+
+  <div id="aggregation-empty-state" style="display:none; padding:1rem; text-align:center;">
+    <div style="font-size:48px; color:#c7d2fe;">⚠️</div>
+    <h3 style="margin-top:0.5rem;">No matching jobs found</h3>
+    <p style="color:var(--text-secondary);">Try a different title, location or broader search.</p>
+    <div style="margin-top:0.75rem;"><button id="retry-search-btn" class="primary-btn">Search Again</button></div>
+    <span id="empty-fetched-count" style="display:none;">0</span>
+  </div>
+
+  <div id="exact-matches-section" style="display:none; margin-top:0.5rem;">
+    <h4>Exact Matches</h4>
+    <div id="exact-matches-list" class="jobs-grid" style="display:grid; gap:1rem; margin-top:0.5rem;"></div>
+  </div>
+
+  <div id="related-matches-section" style="display:none; margin-top:0.5rem;">
+    <h4>Related Matches</h4>
+    <div id="related-matches-list" class="jobs-grid" style="display:grid; gap:1rem; margin-top:0.5rem;"></div>
+  </div>
+
+  <div id="fetched-jobs-section" style="display:none; margin-top:0.5rem;">
+    <h4>All Fetched Jobs</h4>
+    <div id="fetched-jobs-list" class="jobs-grid" style="display:grid; gap:1rem; margin-top:0.5rem;"></div>
+    <div style="margin-top:0.75rem; display:flex; justify-content:center;"><button id="load-more-fetched-jobs-btn" class="primary-btn">Load More</button></div>
+  </div>
+
+</section>
+
 <% if (typeof successMessage !== 'undefined' && successMessage) { %>
   <div class="alert alert-success"><%= successMessage %></div>
 <% } %>
 
 <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
   <div class="alert alert-error"><%= errorMessage %></div>
+<% } %>
+
+<% if (typeof dataNotice !== 'undefined' && dataNotice) { %>
+  <div class="alert alert-warn"><%= dataNotice %></div>
 <% } %>
 
 <section class="card aggregation-card" style="margin-top: 1rem;">
@@ -43,13 +146,9 @@
           <div>
             <p class="section-label"><%= source.display_name %></p>
             <h3 style="margin-bottom: 0.25rem;"><%= source.source_key %></h3>
-            <p class="section-copy" style="margin-bottom: 0;">
-              <%= source.description %>
-            </p>
+            <p class="section-copy" style="margin-bottom: 0;"><%= source.description %></p>
           </div>
-          <span class="status-badge <%= source.last_status === 'healthy' ? 'status-success' : source.last_status === 'error' ? 'status-error' : 'status-warn' %>">
-            <%= source.last_status || 'idle' %>
-          </span>
+          <span class="status-badge <%= source.last_status === 'healthy' ? 'status-success' : source.last_status === 'error' ? 'status-error' : 'status-warn' %>"><%= source.last_status || 'idle' %></span>
         </div>
 
         <div style="margin-top: 1rem; display: grid; gap: 0.5rem;">
@@ -63,152 +162,361 @@
   </div>
 </section>
 
-<section class="card aggregation-card">
-  <h3>Run Job Aggregation</h3>
-  <p class="section-copy">Configure and run aggregation to fetch jobs from external job boards</p>
+<script>
+  (function() {
+    const form = document.querySelector('.aggregation-form');
+    if (!form) return;
 
-  <form class="aggregation-form" action="/aggregation/run" method="POST">
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="sources">Sources</label>
-        <div class="checkbox-group">
-          <% (sourceCatalog || []).forEach(function(source) { %>
-            <label class="checkbox-label" style="justify-content: space-between; padding: 0.6rem 0.8rem; border: 1px solid var(--border-color); border-radius: 12px; background: <%= Number(source.enabled) === 1 ? '#f8fafc' : '#fff' %>;">
-              <span style="display: flex; flex-direction: column; gap: 0.15rem;">
-                <span style="font-weight: 600; color: var(--text-primary);"><%= source.display_name %></span>
-                <small style="color: var(--text-secondary);"><%= source.description %></small>
-              </span>
-              <input type="checkbox" name="sources" value="<%= source.source_key %>" <%= enabledSources && enabledSources.includes(source.source_key) ? 'checked' : '' %> >
-            </label>
-          <% }); %>
-        </div>
-      </div>
+    const progress = document.getElementById('aggregation-progress');
+    const progressBar = document.getElementById('progress-bar');
+    const progressStatus = document.getElementById('progress-status');
+    const progressCounts = document.getElementById('progress-counts');
+    const viewControls = document.getElementById('aggregation-view-controls');
+    const summaryBox = document.getElementById('aggregation-summary');
+    const exactSection = document.getElementById('exact-matches-section');
+    const relatedSection = document.getElementById('related-matches-section');
+    const fetchedSection = document.getElementById('fetched-jobs-section');
+    const emptyState = document.getElementById('aggregation-empty-state');
+    const exactList = document.getElementById('exact-matches-list');
+    const relatedList = document.getElementById('related-matches-list');
+    const fetchedList = document.getElementById('fetched-jobs-list');
+    const exactCount = document.getElementById('exact-matches-count');
+    const relatedCount = document.getElementById('related-matches-count');
+    const fetchedCount = document.getElementById('fetched-jobs-count');
+    const exactCountPill = document.getElementById('exact-count-pill');
+    const relatedCountPill = document.getElementById('related-count-pill');
+    const allCountPill = document.getElementById('all-count-pill');
+    const fetchedSummaryCopy = document.getElementById('fetched-summary-copy');
+    const emptyFetchedCount = document.getElementById('empty-fetched-count');
+    const showFetchedJobsBtn = document.getElementById('show-fetched-jobs-btn');
+    const showExactMatchesBtn = document.getElementById('show-exact-matches-btn');
+    const showRelatedMatchesBtn = document.getElementById('show-related-matches-btn');
+    const loadMoreFetchedJobsBtn = document.getElementById('load-more-fetched-jobs-btn');
 
-      <div class="form-group">
-        <label for="keywords">Keywords (Optional)</label>
-        <input type="text" id="keywords" name="keywords" placeholder="e.g., python developer, data analyst" value="">
-      </div>
+    const VIEW_BATCH_SIZE = 20;
+    let fetchedJobsCache = [];
+    let exactJobsCache = [];
+    let relatedJobsCache = [];
+    let visibleFetchedCount = VIEW_BATCH_SIZE;
 
-      <div class="form-group">
-        <label for="location">Location (Optional)</label>
-        <input type="text" id="location" name="location" placeholder="e.g., bangalore, remote, new york" value="">
-      </div>
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-      <div class="form-group">
-        <label for="limit">Jobs Per Source</label>
-        <input type="number" id="limit" name="limit" min="1" max="100" value="10">
-      </div>
-    </div>
+    function getInitials(name) {
+      const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (words.length === 0) return 'J';
+      return words.slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase();
+    }
 
-    <button class="primary-btn" type="submit">Start Aggregation</button>
-  </form>
-  
-  <div id="aggregation-progress" style="display:none; margin-top:1rem;">
-    <div style="display:flex; gap:1rem; align-items:center;">
-      <div id="progress-status">Idle</div>
-      <div style="flex:1; background:#eee; height:10px; border-radius:6px; overflow:hidden;">
-        <div id="progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg,#06b6d4,#06a6f4); transition:width 400ms;"></div>
-      </div>
-      <div id="progress-counts">Fetched: 0 · Inserted: 0 · Duplicates: 0</div>
-    </div>
-  </div>
-
-  <div id="aggregation-results" style="margin-top:1rem; display:none;">
-    <h4>Results</h4>
-    <div id="results-list" style="display:grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap:0.75rem;"></div>
-  </div>
-
-  <script>
-    (function(){
-      const form = document.querySelector('.aggregation-form');
-      const progress = document.getElementById('aggregation-progress');
-      const progressBar = document.getElementById('progress-bar');
-      const progressStatus = document.getElementById('progress-status');
-      const progressCounts = document.getElementById('progress-counts');
-      const resultsWrap = document.getElementById('aggregation-results');
-      const resultsList = document.getElementById('results-list');
-
-      form.addEventListener('submit', async function(e){
-        e.preventDefault();
-        progress.style.display = 'block';
-        resultsWrap.style.display = 'none';
-        resultsList.innerHTML = '';
-        progressBar.style.width = '5%';
-        progressStatus.textContent = 'Fetching jobs...';
-
-        const formData = new FormData(form);
-        // send to JSON endpoint
+    function renderJobCard(job) {
+      const logoUrl = String(job.company_logo || '').trim();
+      const initials = getInitials(job.company || 'Job');
+      const applyUrl = String(job.apply_link || job.applyUrl || '#').trim() || '#';
+      const validApplyUrl = (() => {
         try {
-          const resp = await fetch('/aggregation/run-json', {
-            method: 'POST',
-            body: new URLSearchParams(formData)
-          });
-
-          if (!resp.ok) throw new Error('Aggregation failed');
-
-          progressStatus.textContent = 'Processing results...';
-          progressBar.style.width = '60%';
-
-          const data = await resp.json();
-
-          progressBar.style.width = '90%';
-          progressStatus.textContent = 'Finalizing...';
-          progressCounts.textContent = `Fetched: ${data.fetched} · Inserted: ${data.inserted} · Duplicates: ${data.duplicates}`;
-
-          // render job cards
-          const insertedJobs = Array.isArray(data.jobs) ? data.jobs : [];
-          const jobs = insertedJobs.length ? insertedJobs : (Array.isArray(data.uniqueJobs) ? data.uniqueJobs : []);
-          if (jobs.length > 0) {
-            let html = '';
-            if (insertedJobs.length === 0) {
-              html += '<div class="card" style="padding:0.75rem; border:1px solid #f59e0b; background:#fffbeb; grid-column:1/-1;">Jobs were found, but they were all already in the database and were deduplicated. Showing the matched job set below.</div>';
-            }
-            html += jobs.map(j=>{
-              return `<div class="card" style="padding:0.75rem; background:#fff; border:1px solid var(--border-color);">
-                <div style="display:flex; justify-content:space-between; align-items:start; gap:0.5rem;">
-                  <div>
-                    <div style="font-weight:700">${escapeHtml(j.title || 'Untitled')}</div>
-                    <div style="color:var(--text-secondary); font-size:0.9rem">${escapeHtml(j.company || '')} · ${escapeHtml(j.location || '')}</div>
-                    <div style="margin-top:0.5rem; font-size:0.85rem">${escapeHtml((j.salary||'') )} · <span style="text-transform:capitalize">${escapeHtml(j.source||'')}</span></div>
-                  </div>
-                  <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;">
-                    <a class="btn btn-primary" href="${escapeHtml(j.apply_link||'#')}" target="_blank">Apply</a>
-                    <small style="color:var(--text-secondary)">${escapeHtml(j.posted_time||'')}</small>
-                  </div>
-                </div>
-              </div>`;
-            }).join('');
-
-            resultsList.innerHTML = html;
-
-            resultsWrap.style.display = 'block';
-          } else {
-            resultsList.innerHTML = '<div class="card" style="padding:0.75rem;">No jobs matched the current filters.</div>';
-            resultsWrap.style.display = 'block';
-          }
-
-          progressBar.style.width = '100%';
-          progressStatus.textContent = 'Completed';
-        } catch (err) {
-          progressStatus.textContent = 'Error';
-          progressCounts.textContent = err.message;
-          progressBar.style.width = '0%';
+          return applyUrl !== '#' && Boolean(new URL(applyUrl));
+        } catch (error) {
+          return false;
         }
-      });
+      })();
+      const postedText = job.posted_time ? new Date(job.posted_time).toLocaleDateString() : 'Recently posted';
+      const remoteBadge = job.remote || String(job.location || '').toLowerCase().includes('remote') ? '<span class="badge badge-remote">Remote</span>' : '';
+      const exactBadge = job.titleMatch && job.locationMatch ? '<span class="badge badge-exact">Exact Match</span>' : '';
+      const relatedBadge = (job.titleMatch || job.locationMatch) && !(job.titleMatch && job.locationMatch) ? '<span class="badge badge-related">Related Match</span>' : '';
+      const jobIdValue = job.job_id || job.id || '';
+      const canView = Boolean(jobIdValue);
+      const canSave = Boolean(jobIdValue);
 
-      function escapeHtml(s){
-        if (!s) return '';
-        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      return `<article class="job-card">
+        <div class="job-card-header">
+          <div style="display:flex; gap:0.85rem; align-items:flex-start; min-width:0;">
+            <div class="logo-wrap" style="width:52px; height:52px; flex:0 0 52px; border-radius:14px; overflow:hidden; background:#e5e7eb; display:flex; align-items:center; justify-content:center; font-weight:800; color:#0f172a;">
+              ${logoUrl ? `<img class="company-logo" src="${escapeHtml(logoUrl)}" alt="${escapeHtml(job.company || 'company')} logo" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
+              <div class="logo-fallback" style="${logoUrl ? 'display:none;' : 'display:flex;'} width:100%; height:100%; align-items:center; justify-content:center;">${escapeHtml(initials)}</div>
+            </div>
+            <div style="min-width:0;">
+              <p class="job-company">${escapeHtml(job.company || 'Unknown Company')}</p>
+              <h3>${escapeHtml(job.title || 'Untitled Job')}</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.4rem;">
+                ${remoteBadge}
+                ${exactBadge}
+                ${relatedBadge}
+              </div>
+              <div class="job-meta" style="display:flex; flex-wrap:wrap; gap:0.85rem; font-size:0.92rem;">
+                <span><strong>Location:</strong> ${escapeHtml(job.location || 'Not specified')}</span>
+                <span><strong>Salary:</strong> ${escapeHtml(job.salary || 'Not specified')}</span>
+              </div>
+              <div style="margin-top:0.6rem; display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center;">
+                <span class="status-pill status-success">${escapeHtml(job.source || 'source')}</span>
+                <span class="status-pill">${escapeHtml(postedText)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="job-actions" style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:1rem;">
+          ${validApplyUrl ? `<form action="/applications/track-apply" method="POST" target="_blank" style="margin:0; display:inline-flex;">
+            <input type="hidden" name="job_id" value="${escapeHtml(jobIdValue)}">
+            <input type="hidden" name="company" value="${escapeHtml(job.company || '')}">
+            <input type="hidden" name="role" value="${escapeHtml(job.title || '')}">
+            <input type="hidden" name="apply_url" value="${escapeHtml(applyUrl)}">
+            <input type="hidden" name="return_to" value="/aggregation">
+            <button class="primary-btn" type="submit">Apply Now</button>
+          </form>` : `<button class="primary-btn" type="button" disabled>Apply Now</button>`}
+          ${canSave ? `<form action="/applications/add" method="POST" style="margin:0; display:inline-flex;">
+            <input type="hidden" name="job_id" value="${escapeHtml(jobIdValue)}">
+            <input type="hidden" name="company" value="${escapeHtml(job.company || '')}">
+            <input type="hidden" name="role" value="${escapeHtml(job.title || '')}">
+            <input type="hidden" name="status" value="Saved">
+            <input type="hidden" name="return_to" value="/aggregation">
+            <button class="secondary-btn" type="submit">Save Job</button>
+          </form>` : `<button class="secondary-btn" type="button" disabled>Save Job</button>`}
+          ${canView ? `<a class="secondary-btn" href="/jobs/${escapeHtml(jobIdValue)}" style="align-self:center;">View Details</a>` : `<button class="secondary-btn" type="button" disabled>View Details</button>`}
+        </div>
+      </article>`;
+    }
+
+    function renderSkeletonCards(count) {
+      return Array.from({ length: count }, () => `
+        <article class="job-card" aria-hidden="true">
+          <div style="display:flex; gap:0.85rem; align-items:flex-start;">
+            <div style="width:52px; height:52px; border-radius:14px; background:linear-gradient(90deg,#e5e7eb,#f3f4f6,#e5e7eb); background-size:200% 100%; animation: shimmer 1.2s infinite;"></div>
+            <div style="flex:1; min-width:0; display:grid; gap:0.55rem;">
+              <div style="width:62%; height:16px; border-radius:999px; background:linear-gradient(90deg,#e5e7eb,#f3f4f6,#e5e7eb); background-size:200% 100%; animation: shimmer 1.2s infinite;"></div>
+              <div style="width:44%; height:12px; border-radius:999px; background:linear-gradient(90deg,#e5e7eb,#f3f4f6,#e5e7eb); background-size:200% 100%; animation: shimmer 1.2s infinite;"></div>
+              <div style="width:88%; height:12px; border-radius:999px; background:linear-gradient(90deg,#e5e7eb,#f3f4f6,#e5e7eb); background-size:200% 100%; animation: shimmer 1.2s infinite;"></div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.4rem;">
+                <div style="width:70px; height:22px; border-radius:999px; background:#e5e7eb;"></div>
+                <div style="width:90px; height:22px; border-radius:999px; background:#e5e7eb;"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Apply filters and sorting then render cards
+    function renderCards() {
+      const sourceFilter = (document.getElementById('filter-source') && document.getElementById('filter-source').value) || '';
+      const remoteFilter = (document.getElementById('filter-remote') && document.getElementById('filter-remote').value) || '';
+      const sortBy = (document.getElementById('sort-by') && document.getElementById('sort-by').value) || 'newest';
+
+      const exactJobs = exactJobsCache.slice();
+      const relatedJobs = relatedJobsCache.slice();
+
+      // Filter fetched jobs by source and remote
+      let filteredFetched = fetchedJobsCache.slice();
+      if (sourceFilter) {
+        filteredFetched = filteredFetched.filter(j => String(j.source || '').toLowerCase() === String(sourceFilter).toLowerCase());
       }
-    })();
-  </script>
-</section>
+      if (remoteFilter === 'remote') {
+        filteredFetched = filteredFetched.filter(j => String(j.location || '').toLowerCase().includes('remote') || j.remote === true);
+      } else if (remoteFilter === 'onsite') {
+        filteredFetched = filteredFetched.filter(j => !String(j.location || '').toLowerCase().includes('remote') && !j.remote);
+      }
+
+      // Sorting
+      if (sortBy === 'newest') {
+        filteredFetched.sort((a,b) => new Date(b.posted_time || b.postedAt || 0) - new Date(a.posted_time || a.postedAt || 0));
+      } else if (sortBy === 'oldest') {
+        filteredFetched.sort((a,b) => new Date(a.posted_time || a.postedAt || 0) - new Date(b.posted_time || b.postedAt || 0));
+      } else if (sortBy === 'highest_salary') {
+        const salaryNum = s => Number(String(s && s.salary || s).replace(/[^0-9-]/g,'').split('-')[0] || 0);
+        filteredFetched.sort((a,b) => salaryNum(b) - salaryNum(a));
+      }
+
+      const fetchedJobs = filteredFetched.slice(0, visibleFetchedCount);
+
+      exactList.innerHTML = exactJobs.length > 0
+        ? exactJobs.map(renderJobCard).join('')
+        : '<div class="card" style="padding:0.9rem; grid-column:1/-1;">No exact matches yet.</div>';
+
+      relatedList.innerHTML = relatedJobs.length > 0
+        ? relatedJobs.map(renderJobCard).join('')
+        : '<div class="card" style="padding:0.9rem; grid-column:1/-1;">No related matches yet.</div>';
+
+      fetchedList.innerHTML = fetchedJobs.length > 0
+        ? fetchedJobs.map(renderJobCard).join('')
+        : '<div class="card" style="padding:0.9rem; grid-column:1/-1;">No fetched jobs were returned.</div>';
+
+      const remaining = filteredFetched.length - visibleFetchedCount;
+      loadMoreFetchedJobsBtn.style.display = remaining > 0 ? 'inline-flex' : 'none';
+      loadMoreFetchedJobsBtn.textContent = remaining > 0 ? `Load More (${remaining} remaining)` : 'Load More';
+      fetchedCount.textContent = String(filteredFetched.length);
+      exactCount.textContent = String(exactJobsCache.length);
+      relatedCount.textContent = String(relatedJobsCache.length);
+      exactCountPill.textContent = `Exact Matches: ${exactJobsCache.length}`;
+      relatedCountPill.textContent = `Related Matches: ${relatedJobsCache.length}`;
+      allCountPill.textContent = `All Fetched Jobs: ${fetchedJobsCache.length}`;
+      fetchedSummaryCopy.textContent = fetchedJobsCache.length > 0
+        ? `Fetched ${fetchedJobsCache.length} jobs from live sources. Showing ${filteredFetched.length} after filters.`
+        : 'No jobs were fetched.';
+    }
+
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      progress.style.display = 'block';
+      summaryBox.style.display = 'none';
+      exactSection.style.display = 'none';
+      relatedSection.style.display = 'none';
+      fetchedSection.style.display = 'none';
+      emptyState.style.display = 'none';
+      viewControls.style.display = 'none';
+      exactList.innerHTML = renderSkeletonCards(3);
+      relatedList.innerHTML = renderSkeletonCards(3);
+      fetchedList.innerHTML = renderSkeletonCards(6);
+      progressBar.style.width = '5%';
+      progressStatus.textContent = 'Fetching jobs...';
+
+      try {
+        const formData = new FormData(form);
+        const response = await fetch('/aggregation/run-json', {
+          method: 'POST',
+          body: new URLSearchParams(formData)
+        });
+
+        if (!response.ok) {
+          throw new Error('Aggregation failed');
+        }
+
+        progressStatus.textContent = 'Processing results...';
+        progressBar.style.width = '60%';
+
+        const data = await response.json();
+        const stats = data.stats || {};
+        const fetchedJobs = Array.isArray(data.metadata && data.metadata.displayJobs) ? data.metadata.displayJobs : (Array.isArray(data.filteredJobs) ? data.filteredJobs : []);
+        const filteredJobs = Array.isArray(data.filteredJobs) ? data.filteredJobs : [];
+        const exactJobs = Array.isArray(data.metadata && data.metadata.exactMatchPreviews) ? data.metadata.exactMatchPreviews : filteredJobs;
+        const relatedJobs = Array.isArray(data.metadata && data.metadata.relatedMatchPreviews) ? data.metadata.relatedMatchPreviews : [];
+
+        fetchedJobsCache = fetchedJobs;
+        exactJobsCache = exactJobs;
+        relatedJobsCache = relatedJobs;
+        visibleFetchedCount = VIEW_BATCH_SIZE;
+
+        // Populate source filter options
+        try {
+          const sourceSelect = document.getElementById('filter-source');
+          if (sourceSelect && Array.isArray(data.metadata && data.metadata.sourceDiagnostics)) {
+            const sources = data.metadata.sourceDiagnostics.map(s => s.source).filter(Boolean);
+            // clear existing (preserve first 'All sources')
+            const first = sourceSelect.querySelector('option');
+            sourceSelect.innerHTML = '';
+            sourceSelect.appendChild(first || document.createElement('option'));
+            const placeholder = document.createElement('option'); placeholder.value = ''; placeholder.text = 'All sources';
+            sourceSelect.appendChild(placeholder);
+            sources.forEach(src => {
+              const opt = document.createElement('option'); opt.value = src; opt.text = String(src).charAt(0).toUpperCase() + String(src).slice(1);
+              sourceSelect.appendChild(opt);
+            });
+          }
+        } catch (e) {}
+
+        // Wire up filter / sort changes
+        ['filter-source','filter-remote','sort-by'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && !el._bound) {
+            el.addEventListener('change', function() { visibleFetchedCount = VIEW_BATCH_SIZE; renderCards(); });
+            el._bound = true;
+          }
+        });
+
+        progressCounts.textContent = `Fetched: ${stats.fetched || data.fetched || 0} · Title matched: ${stats.titleMatched || data.titleMatched || 0} · Location matched: ${stats.locationMatched || data.locationMatched || 0} · Inserted: ${stats.inserted || data.inserted || 0}`;
+
+        renderCards();
+
+        viewControls.style.display = 'flex';
+        summaryBox.style.display = 'block';
+        exactSection.style.display = 'block';
+        relatedSection.style.display = 'block';
+        fetchedSection.style.display = 'block';
+        emptyState.style.display = fetchedJobs.length > 0 && filteredJobs.length === 0 ? 'block' : 'none';
+        emptyFetchedCount.textContent = String(fetchedJobs.length || 0);
+
+        progressBar.style.width = '100%';
+        progressStatus.textContent = 'Completed';
+      } catch (error) {
+        progressStatus.textContent = 'Error';
+        progressCounts.textContent = error.message;
+        progressBar.style.width = '0%';
+      }
+    });
+
+    if (showFetchedJobsBtn) {
+      showFetchedJobsBtn.addEventListener('click', function() {
+        exactSection.style.display = 'none';
+        relatedSection.style.display = 'none';
+        fetchedSection.style.display = 'block';
+      });
+    }
+
+    if (showExactMatchesBtn) {
+      showExactMatchesBtn.addEventListener('click', function() {
+        exactSection.style.display = 'block';
+        relatedSection.style.display = 'none';
+        fetchedSection.style.display = 'none';
+      });
+    }
+
+    if (showRelatedMatchesBtn) {
+      showRelatedMatchesBtn.addEventListener('click', function() {
+        exactSection.style.display = 'none';
+        relatedSection.style.display = 'block';
+        fetchedSection.style.display = 'none';
+      });
+    }
+
+    if (loadMoreFetchedJobsBtn) {
+      loadMoreFetchedJobsBtn.addEventListener('click', function() {
+        visibleFetchedCount += VIEW_BATCH_SIZE;
+        renderCards();
+      });
+    }
+
+    // Clear filters button: reset UI controls and re-render
+    const clearFiltersBtn = document.getElementById('clear-filters-btn');
+    const resetSearchBtn = document.getElementById('reset-search-btn');
+    if (clearFiltersBtn) {
+      clearFiltersBtn.addEventListener('click', function() {
+        // Clear inputs in the search form
+        const inputs = form.querySelectorAll('input[type=text], input[type=checkbox]');
+        inputs.forEach(i => {
+          if (i.type === 'checkbox') i.checked = false; else i.value = '';
+        });
+        // Clear filters selects
+        const selects = ['filter-source','filter-remote','sort-by'];
+        selects.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        // Clear caches and UI
+        fetchedJobsCache = [];
+        exactJobsCache = [];
+        relatedJobsCache = [];
+        visibleFetchedCount = VIEW_BATCH_SIZE;
+        renderCards();
+        summaryBox.style.display = 'none';
+        viewControls.style.display = 'none';
+        progress.style.display = 'none';
+      });
+    }
+
+    if (resetSearchBtn) {
+      resetSearchBtn.addEventListener('click', function() {
+        window.location.href = '/aggregation';
+      });
+    }
+  })();
+</script>
 
 <section class="card aggregation-card" style="margin-top: 1.5rem;">
   <h3>Source Manager</h3>
   <p class="section-copy">Turn source feeds on or off without changing code.</p>
 
-  <form class="aggregation-form" action="/aggregation/sources" method="POST">
+  <form class="aggregation-sources-form" action="/aggregation/sources" method="POST">
     <div class="checkbox-group">
       <% (sourceCatalog || []).forEach(function(source) { %>
         <label class="checkbox-label" style="justify-content: space-between; padding: 0.8rem 0.9rem; border: 1px solid var(--border-color); border-radius: 14px; background: #fff;">
@@ -268,8 +576,43 @@
     background: #f9f9f9;
   }
 
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
   .aggregation-form {
     margin-top: 1.5rem;
+  }
+
+  .aggregation-form > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .aggregation-form input[type="text"] {
+    min-width: 220px;
+    flex: 1 1 260px;
+  }
+
+  .aggregation-form label {
+    white-space: nowrap;
+  }
+
+  .aggregation-form button {
+    white-space: nowrap;
+  }
+
+  .job-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .job-actions {
+    margin-top: auto;
   }
 
   .form-grid {
@@ -320,6 +663,36 @@
   .info-content li {
     margin-bottom: 0.5rem;
     line-height: 1.5;
+  }
+
+  /* Jobs grid responsive layout */
+  .jobs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  @media (max-width: 900px) {
+    .jobs-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 600px) {
+    .jobs-grid { grid-template-columns: 1fr; }
+
+    .aggregation-form > div {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .aggregation-form input[type="text"] {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .aggregation-form label {
+      width: 100%;
+      justify-content: space-between;
+    }
   }
 
   .alert {

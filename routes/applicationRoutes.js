@@ -3,6 +3,7 @@ const router = express.Router();
 const applicationController = require('../controllers/applicationController');
 
 router.post('/add', applicationController.addApplication);
+router.post('/track-apply', applicationController.trackAndApply);
 router.get('/', applicationController.getApplications);
 router.post('/update', applicationController.updateStatus);
 router.post('/note', applicationController.addNote);

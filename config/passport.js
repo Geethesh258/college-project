@@ -52,10 +52,9 @@ if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
 
       // Create new user
       const created = await User.create({
-        full_name: profile.displayName,
         name: profile.displayName,
         email: email || null,
-        avatar: profile.photos[0]?.value || '',
+        avatar: profile.photos?.[0]?.value || '',
         provider: 'google',
         google_id: profile.id
       });
@@ -91,10 +90,9 @@ if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
       }
 
       const created = await User.create({
-        full_name: profile.displayName || profile.username,
         name: profile.displayName || profile.username,
         email: email || `${profile.username}@github.local`,
-        avatar: profile.photos[0]?.value || '',
+        avatar: profile.photos?.[0]?.value || '',
         provider: 'github',
         github_id: profile.id,
         github: profile.profileUrl

@@ -5,6 +5,32 @@
 
 // ===== TEXT NORMALIZATION =====
 
+function sanitizeUtf8Text(value = '') {
+  let text = String(value);
+
+  if (!text) {
+    return '';
+  }
+
+  text = text.normalize('NFKC').replace(/\uFFFD/g, '');
+
+  const mojibakeMarkers = ['Ã', 'Â', 'â€™', 'â€œ', 'â€', 'é¦', 'å', 'æ', 'ç'];
+  const hasMojibake = mojibakeMarkers.some(marker => text.includes(marker));
+
+  if (hasMojibake) {
+    try {
+      const repaired = Buffer.from(text, 'latin1').toString('utf8').normalize('NFKC').replace(/\uFFFD/g, '');
+      if (repaired && repaired.length >= Math.max(1, text.length / 2)) {
+        text = repaired;
+      }
+    } catch (error) {
+      // Keep the original text if the repair heuristic fails.
+    }
+  }
+
+  return text.trim();
+}
+
 /**
  * Normalize skills: lowercase, trim, split, and filter
  * @param {string} skillsText - Comma-separated skills
@@ -12,6 +38,7 @@
  */
 function normalizeSkills(skillsText = '') {
   return String(skillsText)
+    .replace(/\uFFFD/g, '')
     .toLowerCase()
     .split(',')
     .map(skill => normalizeSkillToken(skill))
@@ -24,7 +51,7 @@ function normalizeSkills(skillsText = '') {
  * @returns {string} Normalized text
  */
 function normalizeText(text = '') {
-  return String(text).toLowerCase().trim();
+  return sanitizeUtf8Text(text).toLowerCase().trim();
 }
 
 /**
@@ -33,6 +60,7 @@ function normalizeText(text = '') {
  */
 function normalizeSkillToken(skill = '') {
   return String(skill)
+    .normalize('NFKC')
     .toLowerCase()
     .trim()
     .replace(/[\u2019'`]/g, '') // remove quotes
@@ -47,7 +75,7 @@ function normalizeSkillToken(skill = '') {
  * @returns {string|null} Text if valid, null otherwise
  */
 function validateText(text = '') {
-  const trimmed = String(text).trim();
+  const trimmed = sanitizeUtf8Text(text);
   return trimmed.length > 0 ? trimmed : null;
 }
 
@@ -449,6 +477,7 @@ module.exports = {
   // Text normalization
   normalizeSkills,
   normalizeText,
+  sanitizeUtf8Text,
   validateText,
 
   // Skill & scoring

@@ -9,10 +9,15 @@
  * @param {Object} options - Search options { keywords, location, limit }
  * @returns {Promise<Object[]>} Array of jobs in standardized format
  */
+const { sanitizeUtf8Text } = require('../../utils/helpers');
+
 async function fetchJobsFromIndeed(options = {}) {
   const { keywords = '', location = '', limit = 10 } = options;
+  const apiUrl = 'mock://indeed/jobs';
 
   console.log(`[Indeed] Fetching jobs for: "${keywords}" in "${location}" (limit: ${limit})`);
+  console.log(`[Indeed] API request: ${apiUrl}`);
+  console.log('[Indeed] API status: 200 (mock)');
 
   // Simulate API call with mock data
   const mockJobs = [
@@ -61,8 +66,34 @@ async function fetchJobsFromIndeed(options = {}) {
     );
   }
 
+  if (location) {
+    const searchLocation = location.toLowerCase();
+    filtered = filtered.filter(job => (job.location || '').toLowerCase().includes(searchLocation));
+  }
+
+  console.log(`[Indeed] Raw jobs returned: ${mockJobs.length}`);
+  console.log(`[Indeed] Jobs after filtering: ${filtered.length}`);
+
   // Limit results
-  return filtered.slice(0, limit);
+  const output = filtered.slice(0, limit);
+  const sanitized = output.map(job => ({
+    ...job,
+    title: sanitizeUtf8Text(job.title || ''),
+    company: sanitizeUtf8Text(job.company || ''),
+    location: sanitizeUtf8Text(job.location || ''),
+    salary: sanitizeUtf8Text(job.salary || ''),
+    experience: sanitizeUtf8Text(job.experience || ''),
+    skills: sanitizeUtf8Text(job.skills || ''),
+    job_description: sanitizeUtf8Text(job.job_description || ''),
+    source: sanitizeUtf8Text(job.source || 'indeed'),
+    apply_link: sanitizeUtf8Text(job.apply_link || '')
+  }));
+
+  sanitized.rawCount = mockJobs.length;
+  sanitized.filteredCount = filtered.length;
+  sanitized.apiUrl = apiUrl;
+  sanitized.status = 'success';
+  return sanitized;
 }
 
 module.exports = {
