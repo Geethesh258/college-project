@@ -1,0 +1,6 @@
+John Doe
+Software Engineer
+Experience: 3 years
+Skills: JavaScript, Node.js, React, SQL, AWS
+Projects: Built a job aggregation service
+Education: BSc Computer Science

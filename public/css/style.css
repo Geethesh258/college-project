@@ -1805,6 +1805,95 @@ a {
   text-align: center;
   padding: 20px;
 }
+.aggregation-job-card{
+    display:flex;
+    flex-direction:column;
+}
+
+.aggregation-job-body{
+    flex:1;
+}
+.job-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+.chip{
+    border-radius:999px;
+    padding:8px 14px;
+    font-weight:600;
+}
+
+.chip-success{
+    background:#DCFCE7;
+    color:#166534;
+}
+.resume-overview-grid{
+    display:grid;
+    grid-template-columns:420px 1fr;
+    gap:24px;
+    align-items:start;
+}
+
+.resume-details-column{
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+}
+
+.ai-job-card{
+    display:flex;
+    flex-direction:column;
+    height:100%;
+}
+
+.ai-job-actions{
+    margin-top:auto;
+    display:flex;
+    gap:12px;
+}
+
+.recommendation-card-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+    gap:20px;
+}
+
+.extracted-text-preview{
+    max-height:280px;
+    overflow-y:auto;
+}
+.chip-warning{
+    background:#FEF3C7;
+    color:#92400E;
+}
+
+.chip-muted{
+    background:#EEF2FF;
+    color:#4F46E5;
+}
+.job-actions .btn{
+    width:100%;
+}
+.active-source-box{
+    width:110px;
+    height:110px;
+}
+.jobs-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(500px,1fr));
+    gap:24px;
+}
+
+.jobs-grid article.card{
+    display:flex;
+    flex-direction:column;
+}
+
+.job-card-top{
+    min-height:320px;
+}
+
 
 /* Highlight styles */
 mark {
@@ -1813,6 +1902,13 @@ mark {
   border-radius: 2px;
   font-weight: 600;
 }
+.jobs-grid article.card{
+    display:flex;
+    flex-direction:column;
+}
+
+.jobs-grid article.card > div:last-child{
+    margin-top:auto;
 }
 
 .table-card {
@@ -2954,4 +3050,18 @@ mark {
   .history-row {
     grid-template-columns: 1fr;
   }
+}
+.job-action-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    padding:20px;
+    border-top:1px solid #F1F5F9;
+    background:#FAFBFC;
+}
+
+.job-action-grid .btn{
+    width:100%;
+    justify-content:center;
+    text-align:center;
 }

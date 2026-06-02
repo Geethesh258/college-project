@@ -1,0 +1,86 @@
+<section class="page-head card">
+  <div>
+    <p class="section-label">Tracking</p>
+    <h2>Applications</h2>
+    <p class="section-copy">Drag & drop to update application status. Click a card to view details.</p>
+  </div>
+  <a class="secondary-btn" href="/jobs">Back to Jobs</a>
+  <a class="primary-btn" href="/applications/saved">Saved Jobs</a>
+</section>
+
+<link rel="stylesheet" href="/css/ats.css">
+<link rel="stylesheet" href="/css/applications.css">
+
+<div class="kanban-wrap">
+  <div class="page-skeleton">
+    <div class="skeleton-board">
+      <% for (let i=0;i<4;i++) { %>
+        <div class="skeleton-column">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card" style="height:70px"></div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+  <% const statuses = ['Saved','Applied','Under Review','Shortlisted','Interview Scheduled','Interview Completed','Offer Received','Accepted','Rejected','Withdrawn']; %>
+  <div class="kanban-board">
+    <% statuses.forEach(status => { %>
+      <div class="kanban-column" data-status="<%= status %>">
+        <div class="column-header"><%= status %></div>
+        <% const appsForStatus = (applications || []).filter(a => (a.status || 'Saved') === status); %>
+        <div class="column-body" ondragover="onDragOver(event)" ondrop="onDrop(event, '<%= status %>')">
+          <% if (!appsForStatus || appsForStatus.length === 0) { %>
+            <div class="column-empty">
+              <div class="illustration">🙂</div>
+              <div><strong>No applications yet</strong></div>
+              <div class="muted" style="font-size:13px">You have no items in this column.</div>
+            </div>
+          <% } else { %>
+            <% appsForStatus.forEach(application => { 
+                 const initials = (String(application.company || '').split(' ').map(w=>w[0]).join('').slice(0,2) || (application.company||' ').slice(0,1)).toUpperCase();
+                 const ats = typeof application.ats_score !== 'undefined' && application.ats_score !== null ? Number(application.ats_score) : null;
+                 const atsClass = ats === null ? 'ats-none' : (ats >= 80 ? 'ats-high' : (ats >= 60 ? 'ats-med' : 'ats-low'));
+            %>
+              <div class="kanban-card" draggable="true" ondragstart="onDragStart(event, <%= application.id %>)" data-id="<%= application.id %>" onclick="openApplication(<%= application.id %>)">
+                <div class="card-top">
+                  <div class="logo-wrap">
+                    <img class="company-logo" src="<%= application.company_logo || '/images/company-placeholder.png' %>" alt="logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <div class="logo-fallback" style="display:none;"> <%= initials %> </div>
+                  </div>
+                  <div class="card-title">
+                    <div class="role"><%= application.role %></div>
+                    <div class="company muted"><%= application.company %></div>
+                  </div>
+                  <div class="card-meta">
+                    <div class="ats-badge <%= atsClass %>"><%= ats !== null ? (ats + '%') : '-' %></div>
+                    <% if (application.priority) { %>
+                      <div class="badge priority-<%= application.priority %>"><%= application.priority %></div>
+                    <% } %>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="applied">Applied: <%= application.date_applied ? new Date(application.date_applied).toLocaleDateString() : '-' %></div>
+                  <div class="interview">Interview: <%= application.interview_date ? new Date(application.interview_date).toLocaleString() : '-' %></div>
+                  <div class="notes-preview muted"><%= application.notes ? application.notes.slice(0,80) : '' %></div>
+                </div>
+                <button class="bookmark-btn" onclick="toggleSave(event, <%= application.job_id %>, this)"><i class="fa-regular fa-bookmark"></i></button>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</div>
+
+<!-- Application Details Modal -->
+<div id="app-modal-overlay" onclick="closeApplicationModal()" aria-hidden="true"></div>
+<div id="app-modal">
+  <div class="modal-panel" role="dialog" aria-modal="true">
+    <div id="modal-content">Loading…</div>
+  </div>
+</div>
+
+<script src="/js/ats.js"></script>
+<script src="/js/applications.js"></script>

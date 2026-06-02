@@ -1,14 +1,88 @@
-<section class="page-head card">
-  <div>
-    <p class="section-label">Job Details</p>
-    <h2><%= job.title %></h2>
-    <p class="section-copy"><%= job.company %> • <%= job.location %></p>
-  </div>
-  <a class="secondary-btn" href="/jobs">Back to Jobs</a>
+<section class="card" style="
+background:linear-gradient(135deg,#4F46E5 0%,#6366F1 50%,#818CF8 100%);
+border:none;
+overflow:hidden;
+position:relative;
+margin-bottom:1.5rem;
+">
+
+<div style="
+padding:2rem;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:1rem;
+">
+
+<div>
+
+<div style="
+display:inline-block;
+padding:.45rem .9rem;
+background:rgba(255,255,255,.15);
+border-radius:999px;
+color:white;
+font-size:.8rem;
+font-weight:600;
+margin-bottom:1rem;
+">
+
+AI Job Analysis
+
+</div>
+
+<h1 style="
+margin:0;
+font-size:2rem;
+font-weight:700;
+color:white;
+">
+
+<%= job.title %>
+
+</h1>
+
+<p style="
+margin-top:.75rem;
+color:rgba(255,255,255,.9);
+">
+
+<%= job.company %> • <%= job.location %>
+
+</p>
+
+</div>
+
+<a
+href="/jobs"
+class="btn"
+style="
+background:white;
+color:#4F46E5;
+border:none;
+">
+
+← Back to Jobs
+
+</a>
+
+</div>
+
 </section>
 
-<section class="card job-detail-card">
-  <div class="job-detail-meta">
+<section class="card" style="
+border:none;
+box-shadow:0 12px 40px rgba(15,23,42,.06);
+overflow:hidden;
+">
+  <div style="
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:1rem;
+padding:1.5rem;
+border-bottom:1px solid #F1F5F9;
+">
     <p><strong>Company:</strong> <%= job.company %></p>
     <p><strong>Title:</strong> <%= job.title %></p>
     <p><strong>Location:</strong> <%= job.location %></p>

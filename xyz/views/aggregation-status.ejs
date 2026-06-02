@@ -1,0 +1,412 @@
+<section class="page-head card">
+  <div>
+    <p class="section-label">Job Management</p>
+    <h2>Job Aggregation</h2>
+    <p class="section-copy">Automatically fetch and aggregate jobs from live public sources with a toggleable source catalog</p>
+  </div>
+</section>
+
+<% if (typeof successMessage !== 'undefined' && successMessage) { %>
+  <div class="alert alert-success"><%= successMessage %></div>
+<% } %>
+
+<% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+  <div class="alert alert-error"><%= errorMessage %></div>
+<% } %>
+
+<div style="
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:1rem;
+">
+
+<div class="card" style="
+border:none;
+background:linear-gradient(135deg,#EFF6FF,#FFFFFF);
+box-shadow:0 10px 30px rgba(15,23,42,.05);
+">
+
+<div style="display:flex;justify-content:space-between;align-items:center;">
+<div>
+<p class="section-label">Scheduler</p>
+<h3 style="margin:.25rem 0;">
+Aggregation Status
+</h3>
+</div>
+
+<div style="
+width:12px;
+height:12px;
+border-radius:50%;
+background:<%= schedulerStatus && schedulerStatus.isActive ? '#22C55E' : '#94A3B8' %>;
+">
+</div>
+
+</div>
+
+<p style="margin-top:1rem;color:#64748B;">
+Last Run:
+</p>
+
+<p style="font-weight:600;">
+<%= schedulerStatus && schedulerStatus.lastRunTime ? new Date(schedulerStatus.lastRunTime).toLocaleString() : 'Never Run' %>
+</p>
+
+</div>
+
+<div class="card" style="
+border:none;
+background:linear-gradient(135deg,#F0FDF4,#FFFFFF);
+box-shadow:0 10px 30px rgba(15,23,42,.05);
+">
+
+<p class="section-label">Coverage</p>
+
+<h3 style="margin:.25rem 0;">
+<%= enabledSources ? enabledSources.length : 0 %> Sources
+</h3>
+
+<p style="color:#64748B;">
+Currently enabled aggregation feeds
+</p>
+
+<div style="
+margin-top:1rem;
+display:inline-flex;
+padding:.5rem .9rem;
+border-radius:999px;
+background:#DCFCE7;
+color:#166534;
+font-weight:600;
+">
+
+Healthy
+
+</div>
+
+</div>
+
+</div>
+<section class="card aggregation-card" style="margin-top: 1.25rem;">
+  <h3>Source Health</h3>
+  <p class="section-copy">Track freshness, errors, and the last successful fetch per feed.</p>
+
+  <div class="form-grid" style="margin-top: 1rem;">
+    <% (sourceHealth || []).forEach(function(source) { %>
+      <div class="card" style="border: 1px solid var(--border-color); background: #fff;">
+        <div style="display:flex; justify-content: space-between; gap: 0.75rem; align-items: start;">
+          <div>
+            <p class="section-label"><%= source.display_name %></p>
+            <h3 style="margin-bottom: 0.25rem;"><%= source.source_key %></h3>
+            <p class="section-copy" style="margin-bottom: 0;">
+              <%= source.description %>
+            </p>
+          </div>
+          <span class="status-badge <%= source.last_status === 'healthy' ? 'status-success' : source.last_status === 'error' ? 'status-error' : 'status-warn' %>">
+            <%= source.last_status || 'idle' %>
+          </span>
+        </div>
+
+        <div style="margin-top: 1rem; display: grid; gap: 0.5rem;">
+          <div class="section-copy">Last success: <strong><%= source.last_success_at ? new Date(source.last_success_at).toLocaleString() : '—' %></strong></div>
+          <div class="section-copy">Last failure: <strong><%= source.last_failure_at ? new Date(source.last_failure_at).toLocaleString() : '—' %></strong></div>
+          <div class="section-copy">Fetched: <strong><%= source.last_fetched_count || 0 %></strong> · Inserted: <strong><%= source.last_inserted_count || 0 %></strong> · Errors: <strong><%= source.last_error_count || 0 %></strong></div>
+          <div class="section-copy" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Last error: <strong><%= source.last_error_message || 'None' %></strong></div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+</section>
+
+<section class="card aggregation-card">
+  <h3>Run Job Aggregation</h3>
+  <p class="section-copy">Configure and run aggregation to fetch jobs from external job boards</p>
+
+  <form class="aggregation-form" action="/aggregation/run" method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="sources">Sources</label>
+        <div class="checkbox-group">
+          <% (sourceCatalog || []).forEach(function(source) { %>
+            <label class="checkbox-label" style="justify-content: space-between; padding: 0.6rem 0.8rem; border: 1px solid var(--border-color); border-radius: 12px; background: <%= Number(source.enabled) === 1 ? '#f8fafc' : '#fff' %>;">
+              <span style="display: flex; flex-direction: column; gap: 0.15rem;">
+                <span style="font-weight: 600; color: var(--text-primary);"><%= source.display_name %></span>
+                <small style="color: var(--text-secondary);"><%= source.description %></small>
+              </span>
+              <input type="checkbox" name="sources" value="<%= source.source_key %>" <%= enabledSources && enabledSources.includes(source.source_key) ? 'checked' : '' %> >
+            </label>
+          <% }); %>
+        </div>
+      </div>
+
+      <div style="
+display:grid;
+grid-template-columns:2fr 2fr 220px;
+gap:16px;
+align-items:end;
+">
+        <label for="keywords">Keywords (Optional)</label>
+        <input type="text" id="keywords" name="keywords" placeholder="e.g., python developer, data analyst" value="">
+      </div>
+
+<div style="
+display:grid;
+grid-template-columns:2fr 2fr 220px;
+gap:16px;
+align-items:end;
+">
+        <label for="location">Location (Optional)</label>
+        <input type="text" id="location" name="location" placeholder="e.g., bangalore, remote, new york" value="">
+      </div>
+<div style="
+display:grid;
+grid-template-columns:2fr 2fr 220px;
+gap:16px;
+align-items:end;
+">
+        <label for="limit">Jobs Per Source</label>
+        <input type="number" id="limit" name="limit" min="1" max="100" value="10">
+      </div>
+    </div>
+
+    <button class="primary-btn" type="submit">Start Aggregation</button>
+  </form>
+  
+  <div id="aggregation-progress" style="display:none; margin-top:1rem;">
+    <div style="display:flex; gap:1rem; align-items:center;">
+      <div id="progress-status">Idle</div>
+      <div style="flex:1; background:#eee; height:10px; border-radius:6px; overflow:hidden;">
+        <div id="progress-bar" style="width:0%; height:100%; background:linear-gradient(90deg,#06b6d4,#06a6f4); transition:width 400ms;"></div>
+      </div>
+      <div id="progress-counts">Fetched: 0 · Inserted: 0 · Duplicates: 0</div>
+    </div>
+  </div>
+
+  <div id="aggregation-results" style="margin-top:1rem; display:none;">
+    <h4>Results</h4>
+    <div id="results-list" style="display:grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap:0.75rem;"></div>
+  </div>
+
+  <script>
+    (function(){
+      const form = document.querySelector('.aggregation-form');
+      const progress = document.getElementById('aggregation-progress');
+      const progressBar = document.getElementById('progress-bar');
+      const progressStatus = document.getElementById('progress-status');
+      const progressCounts = document.getElementById('progress-counts');
+      const resultsWrap = document.getElementById('aggregation-results');
+      const resultsList = document.getElementById('results-list');
+
+      form.addEventListener('submit', async function(e){
+        e.preventDefault();
+        progress.style.display = 'block';
+        resultsWrap.style.display = 'none';
+        resultsList.innerHTML = '';
+        progressBar.style.width = '5%';
+        progressStatus.textContent = 'Fetching jobs...';
+
+        const formData = new FormData(form);
+        // send to JSON endpoint
+        try {
+          const resp = await fetch('/aggregation/run-json', {
+            method: 'POST',
+            body: new URLSearchParams(formData)
+          });
+
+          if (!resp.ok) throw new Error('Aggregation failed');
+
+          progressStatus.textContent = 'Processing results...';
+          progressBar.style.width = '60%';
+
+          const data = await resp.json();
+
+          progressBar.style.width = '90%';
+          progressStatus.textContent = 'Finalizing...';
+          progressCounts.textContent = `Fetched: ${data.fetched} · Inserted: ${data.inserted} · Duplicates: ${data.duplicates}`;
+
+          // render job cards
+          const insertedJobs = Array.isArray(data.jobs) ? data.jobs : [];
+          const jobs = insertedJobs.length ? insertedJobs : (Array.isArray(data.uniqueJobs) ? data.uniqueJobs : []);
+          if (jobs.length > 0) {
+            let html = '';
+            if (insertedJobs.length === 0) {
+              html += '<div class="card" style="padding:0.75rem; border:1px solid #f59e0b; background:#fffbeb; grid-column:1/-1;">Jobs were found, but they were all already in the database and were deduplicated. Showing the matched job set below.</div>';
+            }
+            html += jobs.map(j=>{
+              return `<div class="card" style="padding:0.75rem; background:#fff; border:1px solid var(--border-color);">
+                <div style="display:flex; justify-content:space-between; align-items:start; gap:0.5rem;">
+                  <div>
+                    <div style="font-weight:700">${escapeHtml(j.title || 'Untitled')}</div>
+                    <div style="color:var(--text-secondary); font-size:0.9rem">${escapeHtml(j.company || '')} · ${escapeHtml(j.location || '')}</div>
+                    <div style="margin-top:0.5rem; font-size:0.85rem">${escapeHtml((j.salary||'') )} · <span style="text-transform:capitalize">${escapeHtml(j.source||'')}</span></div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;">
+                    <a class="btn btn-primary" href="${escapeHtml(j.apply_link||'#')}" target="_blank">Apply</a>
+                    <small style="color:var(--text-secondary)">${escapeHtml(j.posted_time||'')}</small>
+                  </div>
+                </div>
+              </div>`;
+            }).join('');
+
+            resultsList.innerHTML = html;
+
+            resultsWrap.style.display = 'block';
+          } else {
+            resultsList.innerHTML = '<div class="card" style="padding:0.75rem;">No jobs matched the current filters.</div>';
+            resultsWrap.style.display = 'block';
+          }
+
+          progressBar.style.width = '100%';
+          progressStatus.textContent = 'Completed';
+        } catch (err) {
+          progressStatus.textContent = 'Error';
+          progressCounts.textContent = err.message;
+          progressBar.style.width = '0%';
+        }
+      });
+
+      function escapeHtml(s){
+        if (!s) return '';
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+    })();
+  </script>
+</section>
+
+<section class="card aggregation-card" style="margin-top: 1.5rem;">
+  <h3>Source Manager</h3>
+  <p class="section-copy">Turn source feeds on or off without changing code.</p>
+
+  <form class="aggregation-form" action="/aggregation/sources" method="POST">
+    <div class="checkbox-group">
+      <% (sourceCatalog || []).forEach(function(source) { %>
+        <label class="checkbox-label" style="justify-content: space-between; padding: 0.8rem 0.9rem; border: 1px solid var(--border-color); border-radius: 14px; background: #fff;">
+          <span style="display: flex; flex-direction: column; gap: 0.2rem;">
+            <span style="font-weight: 700; color: var(--text-primary);"><%= source.display_name %></span>
+            <small style="color: var(--text-secondary);"><%= source.description %></small>
+          </span>
+          <span style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="status-badge <%= Number(source.enabled) === 1 ? 'status-success' : 'status-warn' %>"><%= Number(source.enabled) === 1 ? 'enabled' : 'disabled' %></span>
+            <span class="status-badge <%= source.source_key === 'indeed' || source.source_key === 'lever' ? 'status-warn' : 'status-success' %>"><%= source.source_key === 'indeed' || source.source_key === 'lever' ? 'legacy' : 'live' %></span>
+            <input type="checkbox" name="enabled_sources" value="<%= source.source_key %>" <%= Number(source.enabled) === 1 ? 'checked' : '' %> >
+          </span>
+        </label>
+      <% }); %>
+    </div>
+
+    <div style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <button class="primary-btn" type="submit">Save Source Settings</button>
+      <a class="btn btn-secondary" href="/aggregation">Refresh</a>
+    </div>
+  </form>
+</section>
+
+<section class="card info-card">
+  <h3>About Job Aggregation</h3>
+  <div class="info-content">
+    <h4>What happens during aggregation:</h4>
+    <ol>
+      <li><strong>Fetch:</strong> Jobs are fetched from selected sources</li>
+      <li><strong>Normalize:</strong> Data is standardized across all sources</li>
+      <li><strong>Deduplicate:</strong> Existing jobs are identified and skipped</li>
+      <li><strong>Save:</strong> New jobs are saved to the database</li>
+    </ol>
+
+    <h4>Supported Sources:</h4>
+    <ul>
+      <li>✓ Indeed - Popular job board with millions of listings</li>
+      <li>✓ Greenhouse - Applicant tracking system for tech roles</li>
+      <li>✓ Lever - ATS platform with strong tech focus</li>
+      <li>⚠️ LinkedIn - Planned for future implementation</li>
+    </ul>
+
+    <h4>Data Standardized:</h4>
+    <ul>
+      <li>Title, Company, Location</li>
+      <li>Salary range, Experience level, Required skills</li>
+      <li>Job description, Source, Application link</li>
+    </ul>
+
+    <h4>Monitoring:</h4>
+    <p>Check browser console and server logs to monitor aggregation progress in real-time</p>
+  </div>
+</section>
+
+<style>
+  .aggregation-card {
+    background: #f9f9f9;
+  }
+
+  .aggregation-form {
+    margin-top: 1.5rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+
+  .checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+
+  .info-card {
+    background: #e8f4f8;
+    border-left: 4px solid #0ea5e9;
+  }
+
+  .info-content h4 {
+    margin-top: 1rem;
+    margin-bottom: 0.75rem;
+    color: #333;
+    font-weight: 600;
+  }
+
+  .info-content ol,
+  .info-content ul {
+    margin-left: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .info-content li {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .alert {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  .alert-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
+  .alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+</style>

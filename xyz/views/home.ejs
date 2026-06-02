@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    
+    .container {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+    }
+    
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    
+    .message {
+      color: #666;
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+    
+    .info-box {
+      background: #f0f4ff;
+      border-left: 4px solid #667eea;
+      padding: 15px;
+      margin-bottom: 25px;
+      border-radius: 5px;
+    }
+    
+    .info-box p {
+      color: #555;
+      line-height: 1.6;
+    }
+    
+    .users-section {
+      margin-top: 30px;
+    }
+    
+    .users-section h2 {
+      color: #333;
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+    
+    .user-list {
+      list-style: none;
+    }
+    
+    .user-item {
+      background: #f9f9f9;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border-left: 3px solid #764ba2;
+    }
+    
+    .user-item p {
+      color: #555;
+      font-size: 14px;
+    }
+    
+    .no-users {
+      color: #999;
+      font-style: italic;
+      padding: 20px;
+      text-align: center;
+      background: #f5f5f5;
+      border-radius: 5px;
+    }
+    
+    .btn {
+      display: inline-block;
+      background: #667eea;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+      text-decoration: none;
+      margin-top: 15px;
+      transition: background 0.3s ease;
+    }
+    
+    .btn:hover {
+      background: #764ba2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><%= title %></h1>
+    <p class="message"><%= message %></p>
+    
+    <div class="info-box">
+      <p>
+        <strong>This is a basic Node.js Express application with:</strong><br>
+        ✓ MVC Architecture<br>
+        ✓ MySQL Database Connection<br>
+        ✓ EJS Templating Engine<br>
+        ✓ Express Middleware
+      </p>
+    </div>
+    
+    <div class="users-section">
+      <h2>Users</h2>
+      <% if (users && users.length > 0) { %>
+        <ul class="user-list">
+          <% users.forEach(user => { %>
+            <li class="user-item">
+              <p><strong><%= user.name %></strong></p>
+              <p>Email: <%= user.email %></p>
+            </li>
+          <% }); %>
+        </ul>
+      <% } else { %>
+        <div class="no-users">
+          No users found. Database table may need to be created.
+        </div>
+      <% } %>
+    </div>
+    
+    <a href="#" class="btn">Get Started</a>
+  </div>
+</body>
+</html>

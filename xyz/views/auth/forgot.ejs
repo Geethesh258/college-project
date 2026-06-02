@@ -1,0 +1,41 @@
+<div class="auth-card">
+  <div class="auth-header">
+    <h2>Reset Password</h2>
+    <p>Enter your email to receive a password reset link</p>
+  </div>
+
+  <% if (flash && flash.errors && flash.errors.length) { %>
+    <div class="alert alert-danger">
+      <i class="fas fa-exclamation-circle"></i>
+      <div><%= flash.errors.join('<br/>') %></div>
+    </div>
+  <% } %>
+
+  <% if (flash && flash.success && flash.success.length) { %>
+    <div class="alert alert-success">
+      <i class="fas fa-check-circle"></i>
+      <div><%= flash.success[0] %></div>
+    </div>
+  <% } %>
+
+  <form method="POST" action="/auth/forgot">
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <div class="form-input-wrapper">
+        <i class="fas fa-envelope"></i>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required />
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-paper-plane"></i>
+        Send Reset Link
+      </button>
+    </div>
+  </form>
+
+  <div class="auth-footer">
+    Remember your password? <a href="/auth/login">Sign in instead</a>
+  </div>
+</div>

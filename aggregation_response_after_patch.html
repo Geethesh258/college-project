@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Aggregation | Job Automation System</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="/css/design-system.css">
+  <link rel="stylesheet" href="/css/dark-mode.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <link rel="stylesheet" href="/css/analytics.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body class="app-shell">
+  <aside class="sidebar" id="sidebar">
+  <!-- Brand Section -->
+  <div class="brand">
+    <div class="brand-mark">
+      <i class="fas fa-bolt"></i>
+    </div>
+    <div class="brand-info">
+      <p class="brand-label">Platform</p>
+      <h2 class="brand-name">JobAuto</h2>
+    </div>
+  </div>
+
+  <!-- Main Navigation -->
+  <nav class="sidebar-nav">
+    <div class="nav-item">
+      <a class="nav-link " href="/dashboard">
+        <i class="fas fa-chart-line nav-icon"></i>
+        <span class="nav-label">Dashboard</span>
+      </a>
+    </div>
+    
+    <div class="nav-item">
+      <a class="nav-link " href="/jobs">
+        <i class="fas fa-briefcase nav-icon"></i>
+        <span class="nav-label">Jobs</span>
+      </a>
+    </div>
+
+    <div class="nav-item">
+      <a class="nav-link active" href="/aggregation">
+        <i class="fas fa-layer-group nav-icon"></i>
+        <span class="nav-label">Aggregation</span>
+      </a>
+    </div>
+    
+    <div class="nav-item">
+      <a class="nav-link " href="/applications">
+        <i class="fas fa-paper-plane nav-icon"></i>
+        <span class="nav-label">Applications</span>
+      </a>
+    </div>
+    
+    <div class="nav-item">
+      <a class="nav-link " href="/application-analytics">
+        <i class="fas fa-chart-pie nav-icon"></i>
+        <span class="nav-label">Analytics</span>
+      </a>
+    </div>
+    
+    <div class="nav-item">
+      <a class="nav-link " href="/resume">
+        <i class="fas fa-file-alt nav-icon"></i>
+        <span class="nav-label">Resume Lab</span>
+      </a>
+    </div>
+    
+    <div class="nav-item">
+      <a class="nav-link " href="/notifications">
+        <i class="fas fa-bell nav-icon"></i>
+        <span class="nav-label">Notifications</span>
+        <span class="nav-badge" id="notif-badge" style="display: none;"></span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Sidebar Footer -->
+  <div class="sidebar-footer">
+    <div style="padding: var(--spacing-3) var(--spacing-4); background: var(--bg-primary); border-radius: var(--radius-lg); text-align: center;">
+      <p style="margin: 0 0 var(--spacing-2) 0; font-size: var(--font-size-xs); color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">Upgrade</p>
+      <p style="margin: 0 0 var(--spacing-3) 0; font-size: var(--font-size-base); font-weight: 700; color: var(--text-primary);">Pro Plan</p>
+      <button class="btn btn-primary btn-sm" style="width: 100%;">
+        <i class="fas fa-crown"></i> Get Started
+      </button>
+    </div>
+  </div>
+</aside>
+
+  <div class="app-main">
+    <header class="topbar">
+  <div class="topbar-left">
+    <button class="action-button" id="menu-toggle" aria-label="Toggle sidebar">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div>
+      <h1 class="topbar-title">Job Aggregation</h1>
+    </div>
+  </div>
+
+  
+  
+
+  <div class="topbar-right">
+    <!-- Notifications -->
+    <button class="action-button" id="notifications-btn" title="Notifications">
+      <i class="fas fa-bell"></i>
+      <span class="notification-badge" id="notif-count" style="display: none;">0</span>
+    </button>
+    <div id="notif-dropdown" class="dropdown-menu" style="display:none; min-width:320px; right: 48px; position: absolute; z-index: 40;">
+      <div style="padding:12px; border-bottom:1px solid var(--border-primary); font-weight:700;">Notifications</div>
+      <div id="notif-items" style="max-height: 320px; overflow:auto;"></div>
+      <div style="padding:8px; border-top:1px solid var(--border-primary); text-align:right;">
+        <button id="notif-mark-all" class="btn btn-ghost">Mark all read</button>
+      </div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="action-button" id="theme-toggle" title="Toggle theme">
+      <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Profile Dropdown -->
+    <div class="dropdown">
+      <button class="profile-button" id="profile-dropdown-btn">
+        <div class="avatar">
+          US
+        </div>
+        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+      </button>
+      <div class="dropdown-menu" id="profile-dropdown-menu" style="display: none;">
+        <div style="padding: var(--spacing-3) var(--spacing-4); border-bottom: 1px solid var(--border-primary);">
+          <p style="margin: 0 0 var(--spacing-1) 0; font-weight: 600; color: var(--text-primary);">
+            User
+          </p>
+          <p style="margin: 0; font-size: var(--font-size-xs); color: var(--text-secondary);">
+            
+          </p>
+        </div>
+        <a class="dropdown-item" href="/profile">
+          <i class="fas fa-user" style="width: 16px; margin-right: 8px;"></i>
+          Profile
+        </a>
+        <a class="dropdown-item" href="/settings">
+          <i class="fas fa-cog" style="width: 16px; margin-right: 8px;"></i>
+          Settings
+        </a>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="/auth/logout">
+          <i class="fas fa-sign-out-alt" style="width: 16px; margin-right: 8px;"></i>
+          Logout
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+// Profile dropdown toggle
+document.getElementById('profile-dropdown-btn').addEventListener('click', function() {
+  const menu = document.getElementById('profile-dropdown-menu');
+  menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+});
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(e) {
+  const dropdown = document.querySelector('.dropdown');
+  if (!dropdown.contains(e.target)) {
+    document.getElementById('profile-dropdown-menu').style.display = 'none';
+  }
+});
+
+// Search interactions
+const searchInput = document.getElementById('global-search');
+if (searchInput) {
+  let timer = null;
+  const suggestions = document.getElementById('search-suggestions');
+  searchInput.addEventListener('input', function() {
+    const v = this.value.trim();
+    clearTimeout(timer);
+    if (!v) { suggestions.style.display = 'none'; return; }
+    timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(v)}`);
+        const data = await res.json();
+        suggestions.innerHTML = '';
+        suggestions.style.display = 'block';
+        const jobs = data.results.jobs || [];
+        const companies = data.results.companies || [];
+        const apps = data.results.applications || [];
+        if (jobs.length === 0 && companies.length === 0 && apps.length === 0) {
+          suggestions.innerHTML = '<div style="padding:12px;">No results</div>';
+          return;
+        }
+        const container = document.createElement('div');
+        container.style.padding = '8px';
+        if (jobs.length) {
+          const h = document.createElement('div'); h.textContent = 'Jobs'; h.style.fontWeight = 700; h.style.marginTop = '6px'; container.appendChild(h);
+          jobs.forEach(j => {
+            const el = document.createElement('a'); el.href = `/jobs/${j.id}`; el.className = 'dropdown-item'; el.textContent = `${j.title} — ${j.company}`; container.appendChild(el);
+          });
+        }
+        if (companies.length) {
+          const h = document.createElement('div'); h.textContent = 'Companies'; h.style.fontWeight = 700; h.style.marginTop = '6px'; container.appendChild(h);
+          companies.forEach(c => { const el = document.createElement('div'); el.className='dropdown-item'; el.textContent = c.company; container.appendChild(el); });
+        }
+        if (apps.length) {
+          const h = document.createElement('div'); h.textContent = 'Applications'; h.style.fontWeight = 700; h.style.marginTop = '6px'; container.appendChild(h);
+          apps.forEach(a => { const el = document.createElement('a'); el.href = `/applications/${a.id}`; el.className='dropdown-item'; el.textContent = `${a.job_title} — ${a.company_name}`; container.appendChild(el); });
+        }
+        suggestions.appendChild(container);
+      } catch (e) { console.error(e); }
+    }, 250);
+  });
+
+  document.addEventListener('click', function(e){ const searchBox = document.querySelector('.search-box'); if (searchBox && !searchBox.contains(e.target)) { const suggestions = document.getElementById('search-suggestions'); if (suggestions) suggestions.style.display = 'none'; } });
+}
+
+// Notifications dropdown
+const notifBtn = document.getElementById('notifications-btn');
+const notifDropdown = document.getElementById('notif-dropdown');
+const notifItems = document.getElementById('notif-items');
+const notifCount = document.getElementById('notif-count');
+if (notifBtn && notifDropdown) {
+  notifBtn.addEventListener('click', async function(e) {
+    e.stopPropagation();
+    if (notifDropdown.style.display === 'block') { notifDropdown.style.display = 'none'; return; }
+    try {
+      const res = await fetch('/notifications/unread');
+      const data = await res.json();
+      notifItems.innerHTML = '';
+      if (!data || !data.notifications || data.notifications.length === 0) {
+        notifItems.innerHTML = '<div style="padding:12px;">No new notifications</div>';
+        notifCount.style.display = 'none';
+      } else {
+        data.notifications.forEach(n => {
+          const el = document.createElement('div'); el.className = 'dropdown-item'; el.style.display='flex'; el.style.justifyContent='space-between';
+          const left = document.createElement('div'); left.innerHTML = `<div style="font-weight:600">${n.title}</div><div style="font-size:12px;color:var(--text-secondary)">${n.body}</div>`;
+          const right = document.createElement('div');
+          const markBtn = document.createElement('button'); markBtn.className='btn btn-ghost'; markBtn.textContent='Mark'; markBtn.addEventListener('click', async function(){ await fetch('/notifications/mark-read', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id: n.id})}); el.style.opacity=0.5; });
+          right.appendChild(markBtn);
+          el.appendChild(left); el.appendChild(right);
+          notifItems.appendChild(el);
+        });
+        notifCount.style.display = data.notifications.length ? 'inline-block' : 'none';
+        notifCount.textContent = data.notifications.length;
+      }
+      notifDropdown.style.display = 'block';
+    } catch (err) { console.error(err); }
+  });
+
+  document.getElementById('notif-mark-all').addEventListener('click', async function() {
+    try { await fetch('/notifications/mark-all-read', {method:'POST'}); notifItems.innerHTML='<div style="padding:12px;">All marked read</div>'; notifCount.style.display='none'; } catch(e) { console.error(e); }
+  });
+
+  document.addEventListener('click', function(e) { if (!document.querySelector('.topbar-right').contains(e.target)) { notifDropdown.style.display='none'; } });
+}
+</script>
+
+
+    <main class="page-content">
+      <section class="page-head card">
+  <div>
+    <p class="section-label">Job Management</p>
+    <h2>Job Aggregation</h2>
+    <p class="section-copy">Automatically fetch and aggregate jobs from live public sources with a toggleable source catalog</p>
+  </div>
+</section>
+
+<!-- Aggregation Search Form -->
+<section class="card aggregation-card" style="margin-top: 1rem;">
+  <h3>Fetch Jobs</h3>
+  <p class="section-copy">Enter a job title or keywords and optional location to fetch live jobs from enabled sources.</p>
+
+  <form class="aggregation-form" action="#" method="POST" style="margin-top:0.75rem; display:grid; gap:0.75rem; grid-template-columns: 1fr 220px; align-items:center;">
+    <div style="display:flex; gap:0.75rem;">
+      <input type="text" name="keywords" class="form-input" placeholder="Job title or keywords (e.g., frontend developer)">
+      <input type="text" name="location" class="form-input" placeholder="Location (e.g., Remote, San Francisco)">
+      <input type="hidden" name="return_to" value="/aggregation">
+    </div>
+    <div style="display:flex; gap:0.5rem; align-items:center; justify-content:flex-end;">
+      <label style="display:flex; gap:0.35rem; align-items:center; font-size:0.9rem;"><input type="checkbox" name="include_remote_jobs">Include remote</label>
+      <label style="display:flex; gap:0.35rem; align-items:center; font-size:0.9rem;"><input type="checkbox" name="disable_title_filter">Disable title filter</label>
+      <button class="primary-btn" type="submit">Fetch Jobs</button>
+    </div>
+  </form>
+</section>
+
+
+
+
+
+
+
+<section class="card aggregation-card" style="margin-top: 1rem;">
+  <div class="form-grid" style="margin-bottom: 0;">
+    <div class="card" style="background: linear-gradient(135deg, #eff6ff, #ffffff); border: 1px solid #dbeafe;">
+      <p class="section-label">Scheduler</p>
+      <h3 style="margin-bottom: 0.35rem;">Last fetch</h3>
+      <p class="section-copy">No completed run yet</p>
+      <span class="status-badge status-warn">idle</span>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, #f0fdf4, #ffffff); border: 1px solid #dcfce7;">
+      <p class="section-label">Coverage</p>
+      <h3 style="margin-bottom: 0.35rem;">Enabled feeds</h3>
+      <p class="section-copy">4 active sources powering aggregation</p>
+      <span class="status-badge status-success">healthy</span>
+    </div>
+  </div>
+</section>
+
+<section class="card aggregation-card" style="margin-top: 1.25rem;">
+  <h3>Source Health</h3>
+  <p class="section-copy">Track freshness, errors, and the last successful fetch per feed.</p>
+
+  <div class="form-grid" style="margin-top: 1rem;">
+    
+      <div class="card" style="border: 1px solid var(--border-color); background: #fff;">
+        <div style="display:flex; justify-content: space-between; gap: 0.75rem; align-items: start;">
+          <div>
+            <p class="section-label">Greenhouse</p>
+            <h3 style="margin-bottom: 0.25rem;">greenhouse</h3>
+            <p class="section-copy" style="margin-bottom: 0;">Public ATS boards from companies like Stripe, Notion, Coinbase, and Plaid.</p>
+          </div>
+          <span class="status-badge status-success">healthy</span>
+        </div>
+
+        <div style="margin-top: 1rem; display: grid; gap: 0.5rem;">
+          <div class="section-copy">Last success: <strong>5/30/2026, 5:40:19 PM</strong></div>
+          <div class="section-copy">Last failure: <strong>—</strong></div>
+          <div class="section-copy">Fetched: <strong>50</strong> · Inserted: <strong>0</strong> · Errors: <strong>0</strong></div>
+          <div class="section-copy" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Last error: <strong>None</strong></div>
+        </div>
+      </div>
+    
+      <div class="card" style="border: 1px solid var(--border-color); background: #fff;">
+        <div style="display:flex; justify-content: space-between; gap: 0.75rem; align-items: start;">
+          <div>
+            <p class="section-label">Remotive</p>
+            <h3 style="margin-bottom: 0.25rem;">remotive</h3>
+            <p class="section-copy" style="margin-bottom: 0;">Remote-first jobs from a live public API.</p>
+          </div>
+          <span class="status-badge status-success">healthy</span>
+        </div>
+
+        <div style="margin-top: 1rem; display: grid; gap: 0.5rem;">
+          <div class="section-copy">Last success: <strong>5/29/2026, 10:08:12 PM</strong></div>
+          <div class="section-copy">Last failure: <strong>—</strong></div>
+          <div class="section-copy">Fetched: <strong>20</strong> · Inserted: <strong>0</strong> · Errors: <strong>0</strong></div>
+          <div class="section-copy" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Last error: <strong>None</strong></div>
+        </div>
+      </div>
+    
+      <div class="card" style="border: 1px solid var(--border-color); background: #fff;">
+        <div style="display:flex; justify-content: space-between; gap: 0.75rem; align-items: start;">
+          <div>
+            <p class="section-label">RemoteOK</p>
+            <h3 style="margin-bottom: 0.25rem;">remoteok</h3>
+            <p class="section-copy" style="margin-bottom: 0;">Remote job feed with broad startup and tech coverage.</p>
+          </div>
+          <span class="status-badge status-success">healthy</span>
+        </div>
+
+        <div style="margin-top: 1rem; display: grid; gap: 0.5rem;">
+          <div class="section-copy">Last success: <strong>5/29/2026, 10:08:13 PM</strong></div>
+          <div class="section-copy">Last failure: <strong>—</strong></div>
+          <div class="section-copy">Fetched: <strong>50</strong> · Inserted: <strong>0</strong> · Errors: <strong>0</strong></div>
+          <div class="section-copy" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Last error: <strong>None</strong></div>
+        </div>
+      </div>
+    
+      <div class="card" style="border: 1px solid var(--border-color); background: #fff;">
+        <div style="display:flex; justify-content: space-between; gap: 0.75rem; align-items: start;">
+          <div>
+            <p class="section-label">Arbeitnow</p>
+            <h3 style="margin-bottom: 0.25rem;">arbeitnow</h3>
+            <p class="section-copy" style="margin-bottom: 0;">Curated public job board with remote-friendly listings.</p>
+          </div>
+          <span class="status-badge status-success">healthy</span>
+        </div>
+
+        <div style="margin-top: 1rem; display: grid; gap: 0.5rem;">
+          <div class="section-copy">Last success: <strong>5/29/2026, 10:08:14 PM</strong></div>
+          <div class="section-copy">Last failure: <strong>—</strong></div>
+          <div class="section-copy">Fetched: <strong>50</strong> · Inserted: <strong>0</strong> · Errors: <strong>0</strong></div>
+          <div class="section-copy" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Last error: <strong>None</strong></div>
+        </div>
+      </div>
+    
+      <div class="card" style="border: 1px solid var(--border-color); background: #fff;">
+        <div style="display:flex; justify-content: space-between; gap: 0.75rem; align-items: start;">
+          <div>
+            <p class="section-label">Indeed (legacy demo)</p>
+            <h3 style="margin-bottom: 0.25rem;">indeed</h3>
+            <p class="section-copy" style="margin-bottom: 0;">Legacy adapter kept for compatibility with demo data.</p>
+          </div>
+          <span class="status-badge status-success">healthy</span>
+        </div>
+
+        <div style="margin-top: 1rem; display: grid; gap: 0.5rem;">
+          <div class="section-copy">Last success: <strong>5/30/2026, 5:40:20 PM</strong></div>
+          <div class="section-copy">Last failure: <strong>—</strong></div>
+          <div class="section-copy">Fetched: <strong>3</strong> · Inserted: <strong>2</strong> · Errors: <strong>0</strong></div>
+          <div class="section-copy" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Last error: <strong>None</strong></div>
+        </div>
+      </div>
+    
+      <div class="card" style="border: 1px solid var(--border-color); background: #fff;">
+        <div style="display:flex; justify-content: space-between; gap: 0.75rem; align-items: start;">
+          <div>
+            <p class="section-label">Lever (legacy demo)</p>
+            <h3 style="margin-bottom: 0.25rem;">lever</h3>
+            <p class="section-copy" style="margin-bottom: 0;">Legacy adapter kept for compatibility with demo data.</p>
+          </div>
+          <span class="status-badge status-success">healthy</span>
+        </div>
+
+        <div style="margin-top: 1rem; display: grid; gap: 0.5rem;">
+          <div class="section-copy">Last success: <strong>5/30/2026, 5:40:20 PM</strong></div>
+          <div class="section-copy">Last failure: <strong>—</strong></div>
+          <div class="section-copy">Fetched: <strong>3</strong> · Inserted: <strong>1</strong> · Errors: <strong>0</strong></div>
+          <div class="section-copy" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Last error: <strong>None</strong></div>
+        </div>
+      </div>
+    
+  </div>
+</section>
+
+<script>
+  (function() {
+    const form = document.querySelector('.aggregation-form');
+    if (!form) return;
+
+    const progress = document.getElementById('aggregation-progress');
+    const progressBar = document.getElementById('progress-bar');
+    const progressStatus = document.getElementById('progress-status');
+    const progressCounts = document.getElementById('progress-counts');
+    const viewControls = document.getElementById('aggregation-view-controls');
+    const summaryBox = document.getElementById('aggregation-summary');
+    const exactSection = document.getElementById('exact-matches-section');
+    const relatedSection = document.getElementById('related-matches-section');
+    const fetchedSection = document.getElementById('fetched-jobs-section');
+    const emptyState = document.getElementById('aggregation-empty-state');
+    const exactList = document.getElementById('exact-matches-list');
+    const relatedList = document.getElementById('related-matches-list');
+    const fetchedList = document.getElementById('fetched-jobs-list');
+    const exactCount = document.getElementById('exact-matches-count');
+    const relatedCount = document.getElementById('related-matches-count');
+    const fetchedCount = document.getElementById('fetched-jobs-count');
+    const exactCountPill = document.getElementById('exact-count-pill');
+    const relatedCountPill = document.getElementById('related-count-pill');
+    const allCountPill = document.getElementById('all-count-pill');
+    const fetchedSummaryCopy = document.getElementById('fetched-summary-copy');
+    const emptyFetchedCount = document.getElementById('empty-fetched-count');
+    const showFetchedJobsBtn = document.getElementById('show-fetched-jobs-btn');
+    const showExactMatchesBtn = document.getElementById('show-exact-matches-btn');
+    const showRelatedMatchesBtn = document.getElementById('show-related-matches-btn');
+    const loadMoreFetchedJobsBtn = document.getElementById('load-more-fetched-jobs-btn');
+
+    const VIEW_BATCH_SIZE = 20;
+    let fetchedJobsCache = [];
+    let exactJobsCache = [];
+    let relatedJobsCache = [];
+    let visibleFetchedCount = VIEW_BATCH_SIZE;
+
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getInitials(name) {
+      const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (words.length === 0) return 'J';
+      return words.slice(0, 2).map(word => word.charAt(0)).join('').toUpperCase();
+    }
+
+    function renderJobCard(job) {
+      const logoUrl = String(job.company_logo || '').trim();
+      const initials = getInitials(job.company || 'Job');
+      const applyUrl = String(job.apply_link || job.applyUrl || '#').trim() || '#';
+      const postedText = job.posted_time ? new Date(job.posted_time).toLocaleDateString() : 'Recently posted';
+      const remoteBadge = job.remote || String(job.location || '').toLowerCase().includes('remote') ? '<span class="badge badge-remote">Remote</span>' : '';
+      const exactBadge = job.titleMatch && job.locationMatch ? '<span class="badge badge-exact">Exact Match</span>' : '';
+      const relatedBadge = (job.titleMatch || job.locationMatch) && !(job.titleMatch && job.locationMatch) ? '<span class="badge badge-related">Related Match</span>' : '';
+      const jobIdValue = job.job_id || job.id || '';
+
+      return `<article class="job-card">
+        <div class="job-card-header">
+          <div style="display:flex; gap:0.85rem; align-items:flex-start; min-width:0;">
+            <div class="logo-wrap" style="width:52px; height:52px; flex:0 0 52px; border-radius:14px; overflow:hidden; background:#e5e7eb; display:flex; align-items:center; justify-content:center; font-weight:800; color:#0f172a;">
+              ${logoUrl ? `<img class="company-logo" src="${escapeHtml(logoUrl)}" alt="${escapeHtml(job.company || 'company')} logo" style="width:100%; height:100%; object-fit:cover;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
+              <div class="logo-fallback" style="${logoUrl ? 'display:none;' : 'display:flex;'} width:100%; height:100%; align-items:center; justify-content:center;">${escapeHtml(initials)}</div>
+            </div>
+            <div style="min-width:0;">
+              <p class="job-company">${escapeHtml(job.company || 'Unknown Company')}</p>
+              <h3>${escapeHtml(job.title || 'Untitled Job')}</h3>
+              <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.4rem;">
+                ${remoteBadge}
+                ${exactBadge}
+                ${relatedBadge}
+              </div>
+              <div class="job-meta" style="display:flex; flex-wrap:wrap; gap:0.85rem; font-size:0.92rem;">
+                <span><strong>Location:</strong> ${escapeHtml(job.location || 'Not specified')}</span>
+                <span><strong>Salary:</strong> ${escapeHtml(job.salary || 'Not specified')}</span>
+              </div>
+              <div style="margin-top:0.6rem; display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center;">
+                <span class="status-pill status-success">${escapeHtml(job.source || 'source')}</span>
+                <span class="status-pill">${escapeHtml(postedText)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="job-actions" style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-top:1rem;">
+          <a class="primary-btn" href="${escapeHtml(applyUrl)}" target="_blank" rel="noopener noreferrer">Apply</a>
+          <form action="/applications/add" method="POST" style="margin:0; display:inline-flex;">
+            <input type="hidden" name="job_id" value="${escapeHtml(jobIdValue)}">
+            <input type="hidden" name="company" value="${escapeHtml(job.company || '')}">
+            <input type="hidden" name="role" value="${escapeHtml(job.title || '')}">
+            <input type="hidden" name="status" value="Saved">
+            <input type="hidden" name="return_to" value="/aggregation">
+            <button class="secondary-btn" type="submit">Save</button>
+          </form>
+        </div>
+      </article>`;
+    }
+
+    function renderSkeletonCards(count) {
+      return Array.from({ length: count }, () => `
+        <article class="job-card" aria-hidden="true">
+          <div style="display:flex; gap:0.85rem; align-items:flex-start;">
+            <div style="width:52px; height:52px; border-radius:14px; background:linear-gradient(90deg,#e5e7eb,#f3f4f6,#e5e7eb); background-size:200% 100%; animation: shimmer 1.2s infinite;"></div>
+            <div style="flex:1; min-width:0; display:grid; gap:0.55rem;">
+              <div style="width:62%; height:16px; border-radius:999px; background:linear-gradient(90deg,#e5e7eb,#f3f4f6,#e5e7eb); background-size:200% 100%; animation: shimmer 1.2s infinite;"></div>
+              <div style="width:44%; height:12px; border-radius:999px; background:linear-gradient(90deg,#e5e7eb,#f3f4f6,#e5e7eb); background-size:200% 100%; animation: shimmer 1.2s infinite;"></div>
+              <div style="width:88%; height:12px; border-radius:999px; background:linear-gradient(90deg,#e5e7eb,#f3f4f6,#e5e7eb); background-size:200% 100%; animation: shimmer 1.2s infinite;"></div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.4rem;">
+                <div style="width:70px; height:22px; border-radius:999px; background:#e5e7eb;"></div>
+                <div style="width:90px; height:22px; border-radius:999px; background:#e5e7eb;"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderCards() {
+      const exactJobs = exactJobsCache.slice();
+      const relatedJobs = relatedJobsCache.slice();
+      const fetchedJobs = fetchedJobsCache.slice(0, visibleFetchedCount);
+
+      exactList.innerHTML = exactJobs.length > 0
+        ? exactJobs.map(renderJobCard).join('')
+        : '<div class="card" style="padding:0.9rem; grid-column:1/-1;">No exact matches yet.</div>';
+
+      relatedList.innerHTML = relatedJobs.length > 0
+        ? relatedJobs.map(renderJobCard).join('')
+        : '<div class="card" style="padding:0.9rem; grid-column:1/-1;">No related matches yet.</div>';
+
+      fetchedList.innerHTML = fetchedJobs.length > 0
+        ? fetchedJobs.map(renderJobCard).join('')
+        : '<div class="card" style="padding:0.9rem; grid-column:1/-1;">No fetched jobs were returned.</div>';
+
+      const remaining = fetchedJobsCache.length - visibleFetchedCount;
+      loadMoreFetchedJobsBtn.style.display = remaining > 0 ? 'inline-flex' : 'none';
+      loadMoreFetchedJobsBtn.textContent = remaining > 0 ? `Load More (${remaining} remaining)` : 'Load More';
+
+      fetchedCount.textContent = String(fetchedJobsCache.length);
+      exactCount.textContent = String(exactJobsCache.length);
+      relatedCount.textContent = String(relatedJobsCache.length);
+      exactCountPill.textContent = `Exact Matches: ${exactJobsCache.length}`;
+      relatedCountPill.textContent = `Related Matches: ${relatedJobsCache.length}`;
+      allCountPill.textContent = `All Fetched Jobs: ${fetchedJobsCache.length}`;
+      fetchedSummaryCopy.textContent = fetchedJobsCache.length > 0
+        ? `Fetched ${fetchedJobsCache.length} jobs from live sources. Use the sections below to review exact matches, related matches, and the full fetched set.`
+        : 'No jobs were fetched.';
+    }
+
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      progress.style.display = 'block';
+      summaryBox.style.display = 'none';
+      exactSection.style.display = 'none';
+      relatedSection.style.display = 'none';
+      fetchedSection.style.display = 'none';
+      emptyState.style.display = 'none';
+      viewControls.style.display = 'none';
+      exactList.innerHTML = renderSkeletonCards(3);
+      relatedList.innerHTML = renderSkeletonCards(3);
+      fetchedList.innerHTML = renderSkeletonCards(6);
+      progressBar.style.width = '5%';
+      progressStatus.textContent = 'Fetching jobs...';
+
+      try {
+        const formData = new FormData(form);
+        const response = await fetch('/aggregation/run-json', {
+          method: 'POST',
+          body: new URLSearchParams(formData)
+        });
+
+        if (!response.ok) {
+          throw new Error('Aggregation failed');
+        }
+
+        progressStatus.textContent = 'Processing results...';
+        progressBar.style.width = '60%';
+
+        const data = await response.json();
+        const stats = data.stats || {};
+        const fetchedJobs = Array.isArray(data.fetchedJobs) ? data.fetchedJobs : [];
+        const filteredJobs = Array.isArray(data.filteredJobs) ? data.filteredJobs : [];
+        const exactJobs = Array.isArray(data.metadata && data.metadata.exactMatchPreviews) ? data.metadata.exactMatchPreviews : filteredJobs;
+        const relatedJobs = Array.isArray(data.metadata && data.metadata.relatedMatchPreviews) ? data.metadata.relatedMatchPreviews : [];
+
+        fetchedJobsCache = fetchedJobs;
+        exactJobsCache = exactJobs;
+        relatedJobsCache = relatedJobs;
+        visibleFetchedCount = VIEW_BATCH_SIZE;
+
+        progressCounts.textContent = `Fetched: ${stats.fetched || data.fetched || 0} · Title matched: ${stats.titleMatched || data.titleMatched || 0} · Location matched: ${stats.locationMatched || data.locationMatched || 0} · Inserted: ${stats.inserted || data.inserted || 0}`;
+
+        renderCards();
+
+        viewControls.style.display = 'flex';
+        summaryBox.style.display = 'block';
+        exactSection.style.display = 'block';
+        relatedSection.style.display = 'block';
+        fetchedSection.style.display = 'block';
+        emptyState.style.display = fetchedJobs.length > 0 && filteredJobs.length === 0 ? 'block' : 'none';
+        emptyFetchedCount.textContent = String(fetchedJobs.length || 0);
+
+        progressBar.style.width = '100%';
+        progressStatus.textContent = 'Completed';
+      } catch (error) {
+        progressStatus.textContent = 'Error';
+        progressCounts.textContent = error.message;
+        progressBar.style.width = '0%';
+      }
+    });
+
+    if (showFetchedJobsBtn) {
+      showFetchedJobsBtn.addEventListener('click', function() {
+        exactSection.style.display = 'none';
+        relatedSection.style.display = 'none';
+        fetchedSection.style.display = 'block';
+      });
+    }
+
+    if (showExactMatchesBtn) {
+      showExactMatchesBtn.addEventListener('click', function() {
+        exactSection.style.display = 'block';
+        relatedSection.style.display = 'none';
+        fetchedSection.style.display = 'none';
+      });
+    }
+
+    if (showRelatedMatchesBtn) {
+      showRelatedMatchesBtn.addEventListener('click', function() {
+        exactSection.style.display = 'none';
+        relatedSection.style.display = 'block';
+        fetchedSection.style.display = 'none';
+      });
+    }
+
+    if (loadMoreFetchedJobsBtn) {
+      loadMoreFetchedJobsBtn.addEventListener('click', function() {
+        visibleFetchedCount += VIEW_BATCH_SIZE;
+        renderCards();
+      });
+    }
+  })();
+</script>
+
+<section class="card aggregation-card" style="margin-top: 1.5rem;">
+  <h3>Source Manager</h3>
+  <p class="section-copy">Turn source feeds on or off without changing code.</p>
+
+  <form class="aggregation-sources-form" action="/aggregation/sources" method="POST">
+    <div class="checkbox-group">
+      
+        <label class="checkbox-label" style="justify-content: space-between; padding: 0.8rem 0.9rem; border: 1px solid var(--border-color); border-radius: 14px; background: #fff;">
+          <span style="display: flex; flex-direction: column; gap: 0.2rem;">
+            <span style="font-weight: 700; color: var(--text-primary);">Greenhouse</span>
+            <small style="color: var(--text-secondary);">Public ATS boards from companies like Stripe, Notion, Coinbase, and Plaid.</small>
+          </span>
+          <span style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="status-badge status-success">enabled</span>
+            <span class="status-badge status-success">live</span>
+            <input type="checkbox" name="enabled_sources" value="greenhouse" checked >
+          </span>
+        </label>
+      
+        <label class="checkbox-label" style="justify-content: space-between; padding: 0.8rem 0.9rem; border: 1px solid var(--border-color); border-radius: 14px; background: #fff;">
+          <span style="display: flex; flex-direction: column; gap: 0.2rem;">
+            <span style="font-weight: 700; color: var(--text-primary);">Remotive</span>
+            <small style="color: var(--text-secondary);">Remote-first jobs from a live public API.</small>
+          </span>
+          <span style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="status-badge status-success">enabled</span>
+            <span class="status-badge status-success">live</span>
+            <input type="checkbox" name="enabled_sources" value="remotive" checked >
+          </span>
+        </label>
+      
+        <label class="checkbox-label" style="justify-content: space-between; padding: 0.8rem 0.9rem; border: 1px solid var(--border-color); border-radius: 14px; background: #fff;">
+          <span style="display: flex; flex-direction: column; gap: 0.2rem;">
+            <span style="font-weight: 700; color: var(--text-primary);">RemoteOK</span>
+            <small style="color: var(--text-secondary);">Remote job feed with broad startup and tech coverage.</small>
+          </span>
+          <span style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="status-badge status-success">enabled</span>
+            <span class="status-badge status-success">live</span>
+            <input type="checkbox" name="enabled_sources" value="remoteok" checked >
+          </span>
+        </label>
+      
+        <label class="checkbox-label" style="justify-content: space-between; padding: 0.8rem 0.9rem; border: 1px solid var(--border-color); border-radius: 14px; background: #fff;">
+          <span style="display: flex; flex-direction: column; gap: 0.2rem;">
+            <span style="font-weight: 700; color: var(--text-primary);">Arbeitnow</span>
+            <small style="color: var(--text-secondary);">Curated public job board with remote-friendly listings.</small>
+          </span>
+          <span style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="status-badge status-success">enabled</span>
+            <span class="status-badge status-success">live</span>
+            <input type="checkbox" name="enabled_sources" value="arbeitnow" checked >
+          </span>
+        </label>
+      
+        <label class="checkbox-label" style="justify-content: space-between; padding: 0.8rem 0.9rem; border: 1px solid var(--border-color); border-radius: 14px; background: #fff;">
+          <span style="display: flex; flex-direction: column; gap: 0.2rem;">
+            <span style="font-weight: 700; color: var(--text-primary);">Indeed (legacy demo)</span>
+            <small style="color: var(--text-secondary);">Legacy adapter kept for compatibility with demo data.</small>
+          </span>
+          <span style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="status-badge status-warn">disabled</span>
+            <span class="status-badge status-warn">legacy</span>
+            <input type="checkbox" name="enabled_sources" value="indeed"  >
+          </span>
+        </label>
+      
+        <label class="checkbox-label" style="justify-content: space-between; padding: 0.8rem 0.9rem; border: 1px solid var(--border-color); border-radius: 14px; background: #fff;">
+          <span style="display: flex; flex-direction: column; gap: 0.2rem;">
+            <span style="font-weight: 700; color: var(--text-primary);">Lever (legacy demo)</span>
+            <small style="color: var(--text-secondary);">Legacy adapter kept for compatibility with demo data.</small>
+          </span>
+          <span style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="status-badge status-warn">disabled</span>
+            <span class="status-badge status-warn">legacy</span>
+            <input type="checkbox" name="enabled_sources" value="lever"  >
+          </span>
+        </label>
+      
+    </div>
+
+    <div style="margin-top: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <button class="primary-btn" type="submit">Save Source Settings</button>
+      <a class="btn btn-secondary" href="/aggregation">Refresh</a>
+    </div>
+  </form>
+</section>
+
+<section class="card info-card">
+  <h3>About Job Aggregation</h3>
+  <div class="info-content">
+    <h4>What happens during aggregation:</h4>
+    <ol>
+      <li><strong>Fetch:</strong> Jobs are fetched from selected sources</li>
+      <li><strong>Normalize:</strong> Data is standardized across all sources</li>
+      <li><strong>Deduplicate:</strong> Existing jobs are identified and skipped</li>
+      <li><strong>Save:</strong> New jobs are saved to the database</li>
+    </ol>
+
+    <h4>Supported Sources:</h4>
+    <ul>
+      <li>✓ Indeed - Popular job board with millions of listings</li>
+      <li>✓ Greenhouse - Applicant tracking system for tech roles</li>
+      <li>✓ Lever - ATS platform with strong tech focus</li>
+      <li>⚠️ LinkedIn - Planned for future implementation</li>
+    </ul>
+
+    <h4>Data Standardized:</h4>
+    <ul>
+      <li>Title, Company, Location</li>
+      <li>Salary range, Experience level, Required skills</li>
+      <li>Job description, Source, Application link</li>
+    </ul>
+
+    <h4>Monitoring:</h4>
+    <p>Check browser console and server logs to monitor aggregation progress in real-time</p>
+  </div>
+</section>
+
+<style>
+  .aggregation-card {
+    background: #f9f9f9;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .aggregation-form {
+    margin-top: 1.5rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+
+  .checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+
+  .info-card {
+    background: #e8f4f8;
+    border-left: 4px solid #0ea5e9;
+  }
+
+  .info-content h4 {
+    margin-top: 1rem;
+    margin-bottom: 0.75rem;
+    color: #333;
+    font-weight: 600;
+  }
+
+  .info-content ol,
+  .info-content ul {
+    margin-left: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .info-content li {
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .alert {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+
+  .alert-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+
+  .alert-error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+</style>
+
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/js/company-search.js"></script>
+  <script src="/js/notifications.js"></script>
+  <script src="/js/sidebar.js"></script>
+  <script src="/js/layout.js"></script>
+</body>
+</html>

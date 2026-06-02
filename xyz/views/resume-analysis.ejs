@@ -1,0 +1,104 @@
+<section class="page-head card">
+  <div>
+    <p class="section-label">ATS Intelligence</p>
+    <h2>Resume Analysis</h2>
+    <p class="section-copy"><%= job.title %> at <%= job.company %></p>
+  </div>
+  <a class="secondary-btn" href="/jobs/<%= job.id %>/interview-prep">Interview Prep</a>
+</section>
+
+<% if (message) { %>
+  <section class="card ats-empty-state">
+    <h3>Upload a resume to unlock ATS analysis.</h3>
+    <p><%= message %></p>
+    <a class="primary-btn" href="/resume">Go to Resume Lab</a>
+  </section>
+<% } else { %>
+  <div class="ats-dashboard">
+    <section class="card ats-score-card">
+      <div class="ats-score-ring" style="--score:<%= analysis.atsScore %>">
+        <span><%= analysis.atsScore %></span>
+        <small>ATS Score</small>
+      </div>
+      <div class="ats-score-copy">
+        <h3><%= analysis.atsScore >= 70 ? 'Strong ATS Fit' : analysis.atsScore >= 50 ? 'Moderate ATS Fit' : 'Low ATS Fit' %></h3>
+        <p><%= improvement >= 0 ? `Score change vs previous resume: +${improvement}` : 'No previous resume comparison available.' %></p>
+        <div class="ats-progress-list">
+          <% Object.entries(analysis.metrics).forEach(([label, value]) => { %>
+            <div class="ats-progress-item">
+              <div class="ats-progress-label"><span><%= label %></span><span><%= value %></span></div>
+              <div class="progress-bar"><span style="width:<%= value * 5 %>%"></span></div>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+
+    <section class="card ats-section-card">
+      <h3>Skill Match</h3>
+      <div class="chip-row">
+        <% analysis.strengths.forEach(skill => { %>
+          <span class="chip chip-success"><%= skill %></span>
+        <% }); %>
+      </div>
+      <h4>Missing Skills</h4>
+      <div class="chip-row">
+        <% analysis.weaknesses.forEach(skill => { %>
+          <span class="chip chip-warning"><%= skill %></span>
+        <% }); %>
+      </div>
+    </section>
+
+    <section class="card ats-section-card">
+      <h3>Missing Keywords</h3>
+      <div class="chip-row">
+        <% analysis.missingSkills.slice(0, 8).forEach(keyword => { %>
+          <span class="chip chip-muted"><%= keyword %></span>
+        <% }); %>
+      </div>
+    </section>
+
+    <section class="card ats-section-card">
+      <h3>Section Analysis</h3>
+      <div class="ats-section-grid">
+        <% Object.entries(analysis.sectionAnalysis).forEach(([sectionName, details]) => { %>
+          <article class="ats-section-panel">
+            <h4><%= sectionName.charAt(0).toUpperCase() + sectionName.slice(1) %></h4>
+            <p><strong>Strengths:</strong> <%= details.strengths.length ? details.strengths.join(', ') : (details.hasContent ? 'Section content detected' : 'No content found') %></p>
+            <p><strong>Weaknesses:</strong> <%= details.weaknesses.length ? details.weaknesses.join(', ') : 'No major gaps found' %></p>
+            <p><strong>Suggestions:</strong> <%= details.suggestions.join(' ') %></p>
+          </article>
+        <% }); %>
+      </div>
+    </section>
+
+    <section class="card ats-section-card">
+      <h3>Smart Recommendations</h3>
+      <div class="recommendation-grid">
+        <% analysis.recommendations.forEach(rec => { %>
+          <article class="recommendation-card"><%= rec %></article>
+        <% }); %>
+      </div>
+    </section>
+
+    <section class="card ats-section-card">
+      <h3>Optimization History</h3>
+      <div class="history-table">
+        <% history.forEach(item => { %>
+          <div class="history-row">
+            <span><%= item.filename %></span>
+            <span><%= item.atsScore %></span>
+            <span><%= item.matchedSkills %> matched</span>
+            <span><%= item.missingSkills %> missing</span>
+          </div>
+        <% }); %>
+      </div>
+    </section>
+
+    <section class="card ats-section-card">
+      <h3>Upload Improved Resume</h3>
+      <p>Reupload a stronger resume in the Resume Lab and return here to compare ATS improvements.</p>
+      <a class="primary-btn" href="/resume">Upload Improved Resume</a>
+    </section>
+  </div>
+<% } %>

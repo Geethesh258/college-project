@@ -1,0 +1,158 @@
+:root {
+  --v0-bg: #f8fafc;
+  --v0-surface: #ffffff;
+  --v0-surface-2: #f1f5f9;
+  --v0-text: #0f172a;
+  --v0-muted: #475569;
+  --v0-border: #e2e8f0;
+  --v0-accent: #2563eb;
+  --v0-accent-soft: #dbeafe;
+  --v0-success: #16a34a;
+  --v0-warning: #f59e0b;
+  --v0-danger: #dc2626;
+  --v0-radius: 18px;
+  --v0-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  color: var(--v0-text);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.app-main {
+  min-height: 100vh;
+}
+
+.page-content {
+  padding: 24px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-head h1,
+.page-head h2,
+.page-head h3 {
+  margin-top: 0;
+}
+
+.text-muted,
+.muted {
+  color: var(--v0-muted);
+}
+
+.grid-gap {
+  gap: 24px;
+}
+
+.dashboard-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.dashboard-shell__content {
+  flex: 1;
+  min-width: 0;
+  margin-left: 16rem;
+}
+
+.dashboard-shell__main {
+  min-width: 0;
+}
+
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+}
+
+@media (max-width: 1023px) {
+  .dashboard-shell__content {
+    margin-left: 0;
+  }
+}
+
+.v0-shell {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+}
+
+.dashboard-shell {
+  min-height: 100vh;
+}
+
+.dashboard-shell__content {
+  min-height: 100vh;
+  padding-left: 16rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-shell__main {
+  flex: 1;
+}
+
+.dashboard-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (max-width: 1280px) {
+  .dashboard-container {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 1024px) {
+  .dashboard-shell__content {
+    padding-left: 0;
+  }
+
+  .dashboard-container {
+    padding: 16px;
+    gap: 20px;
+  }
+}

@@ -1,10 +1,89 @@
-<section class="page-head card">
-  <div>
-    <p class="section-label">Job Management</p>
-    <h2>Jobs</h2>
-    <p class="section-copy">View all available jobs in a clean card layout and add new job records to the database.</p>
-  </div>
-  <a class="primary-btn" href="/jobs/add">Add Job</a>
+<section class="card" style="
+background:linear-gradient(135deg,#4F46E5 0%,#6366F1 50%,#818CF8 100%);
+border:none;
+position:relative;
+overflow:hidden;
+margin-bottom:1.5rem;
+">
+
+<div style="
+position:absolute;
+right:-80px;
+top:-80px;
+width:240px;
+height:240px;
+border-radius:50%;
+background:rgba(255,255,255,.08);
+"></div>
+
+<div style="
+position:absolute;
+right:120px;
+bottom:-50px;
+width:160px;
+height:160px;
+border-radius:50%;
+background:rgba(255,255,255,.05);
+"></div>
+
+<div style="
+position:relative;
+z-index:2;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:1rem;
+padding:2rem;
+">
+
+<div>
+<span style="
+display:inline-block;
+padding:.4rem .9rem;
+background:rgba(255,255,255,.15);
+border-radius:999px;
+color:white;
+font-size:.8rem;
+font-weight:600;
+margin-bottom:1rem;
+">
+AI Job Discovery
+</span>
+
+<h1 style="
+margin:0;
+font-size:2rem;
+font-weight:700;
+color:white;
+">
+Find Your Next Opportunity
+</h1>
+
+<p style="
+margin-top:.75rem;
+color:rgba(255,255,255,.85);
+max-width:650px;
+">
+Discover jobs, analyze resume fit, prepare for interviews and track applications from a single platform.
+</p>
+</div>
+
+<div>
+<a href="/jobs/add"
+class="btn"
+style="
+background:white;
+color:#4F46E5;
+border:none;
+font-weight:600;
+">
+<i class="fas fa-plus"></i>
+Add Job
+</a>
+</div>
+
+</div>
 </section>
 
 <section class="card company-search-card">
@@ -36,46 +115,6 @@
   <div id="searchLoader" style="display:none;" class="loader">Searching...</div>
 </section>
 
-<section class="card filter-card">
-  <form class="filter-form" action="/jobs" method="GET">
-    <div class="form-grid filter-grid">
-      <div class="form-group">
-        <label for="title">Title</label>
-        <input type="text" id="title" name="title" value="<%= typeof filters !== 'undefined' && filters && filters.title ? filters.title : '' %>" placeholder="Search by role">
-      </div>
-
-      <div class="form-group">
-        <label for="skills">Skills</label>
-        <input type="text" id="skills" name="skills" value="<%= typeof filters !== 'undefined' && filters && filters.skills ? filters.skills : '' %>" placeholder="React, Node.js">
-      </div>
-
-      <div class="form-group">
-        <label for="experience">Experience</label>
-        <input type="number" id="experience" name="experience" min="0" value="<%= typeof filters !== 'undefined' && filters && filters.experience !== undefined ? filters.experience : '' %>" placeholder="0 for fresher">
-      </div>
-
-      <div class="form-group">
-        <label for="location">Location</label>
-        <input type="text" id="location" name="location" value="<%= typeof filters !== 'undefined' && filters && filters.location ? filters.location : '' %>" placeholder="Remote, Mumbai">
-      </div>
-
-      <div class="form-group">
-        <label for="min_salary">Min Salary</label>
-        <input type="number" id="min_salary" name="min_salary" min="0" value="<%= typeof filters !== 'undefined' && filters && filters.min_salary ? filters.min_salary : '' %>" placeholder="50000">
-      </div>
-
-      <div class="form-group">
-        <label for="max_salary">Max Salary</label>
-        <input type="number" id="max_salary" name="max_salary" min="0" value="<%= typeof filters !== 'undefined' && filters && filters.max_salary ? filters.max_salary : '' %>" placeholder="100000">
-      </div>
-    </div>
-
-    <div class="filter-actions">
-      <button class="primary-btn" type="submit">Apply Filters</button>
-      <a class="secondary-btn" href="/jobs">Clear</a>
-    </div>
-  </form>
-</section>
 
 <% if (typeof successMessage !== 'undefined' && successMessage) { %>
   <div class="alert alert-success"><%= successMessage %></div>
@@ -89,110 +128,370 @@
   <div class="alert alert-error"><%= applicationErrorMessage %></div>
 <% } %>
 
-<section class="card ai-recommendations-card">
-  <div class="panel-header">
-    <div>
-      <p class="section-label">Recommended For You</p>
-      <h3>Recommended Jobs For You</h3>
-    </div>
-    <span class="status-pill status-success"><%= recommendedJobs && recommendedJobs.length ? recommendedJobs.length : 0 %> matched</span>
-  </div>
+<section class="card" style="
+border:none;
+box-shadow:0 12px 40px rgba(15,23,42,.06);
+margin-bottom:1.5rem;
+">
 
-  <% if (recommendationMessage) { %>
-    <p class="empty-state-copy"><%= recommendationMessage %></p>
-  <% } %>
+<div class="card-header">
 
-  <div class="recommendation-chip-row">
-    <% if (recommendedRoles && recommendedRoles.length > 0) { %>
-      <% recommendedRoles.forEach(role => { %>
-        <span class="recommended-role-badge"><%= role %></span>
-      <% }); %>
-    <% } %>
-  </div>
+<div>
+<h3 class="card-title">
+Smart Job Search
+</h3>
 
-  <div class="recommendation-card-grid">
-    <% if (recommendedJobs && recommendedJobs.length > 0) { %>
-      <% recommendedJobs.slice(0, 3).forEach(job => { %>
-        <article class="recommendation-card">
-          <div class="recommendation-card-top">
-            <div>
-              <h4><%= job.title %></h4>
-              <p><%= job.company %> • <%= job.location || 'Location not specified' %></p>
-            </div>
-            <div class="recommendation-score-stack">
-              <span class="match-badge"><%= job.recommendation_score || 0 %>%</span>
-              <small class="ats-fit-pill">ATS <%= job.ats_fit || 0 %>%</small>
-            </div>
-          </div>
-          <div class="recommendation-tags">
-            <% (job.recommendation_labels || job.recommended_roles || []).slice(0, 4).forEach(role => { %>
-              <span class="chip chip-muted"><%= role %></span>
-            <% }); %>
-          </div>
-          <p class="recommendation-reason"><%= job.recommendation_reason || (job.recommendation_reasons || []).join(' • ') || 'Strong match for your resume profile.' %></p>
-          <div class="recommendation-actions">
-            <a class="secondary-btn" href="/jobs/<%= job.id %>">View Job</a>
-            <a class="primary-btn" href="/jobs/<%= job.id %>/resume-analysis">Analyze</a>
-          </div>
-        </article>
-      <% }); %>
-    <% } else { %>
-      <p class="empty-state-copy">Upload your resume to unlock AI recommendations.</p>
-    <% } %>
-  </div>
+<p class="card-description">
+Search and filter opportunities with AI-powered matching
+</p>
+</div>
+
+</div>
+
+<div class="card-content">
+
+<form action="/jobs" method="GET">
+
+<div style="
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:1rem;
+">
+
+<div>
+<label style="font-weight:600;">Job Title</label>
+<input
+type="text"
+name="title"
+value="<%= filters?.title || '' %>"
+placeholder="Frontend Developer"
+style="width:100%;margin-top:.5rem;">
+</div>
+
+<div>
+<label style="font-weight:600;">Skills</label>
+<input
+type="text"
+name="skills"
+value="<%= filters?.skills || '' %>"
+placeholder="React, Node.js"
+style="width:100%;margin-top:.5rem;">
+</div>
+
+<div>
+<label style="font-weight:600;">Location</label>
+<input
+type="text"
+name="location"
+value="<%= filters?.location || '' %>"
+placeholder="Remote"
+style="width:100%;margin-top:.5rem;">
+</div>
+
+<div>
+<label style="font-weight:600;">Experience</label>
+<input
+type="number"
+name="experience"
+value="<%= filters?.experience || '' %>"
+placeholder="0"
+style="width:100%;margin-top:.5rem;">
+</div>
+
+<div>
+<label style="font-weight:600;">Min Salary</label>
+<input
+type="number"
+name="min_salary"
+value="<%= filters?.min_salary || '' %>"
+placeholder="50000"
+style="width:100%;margin-top:.5rem;">
+</div>
+
+<div>
+<label style="font-weight:600;">Max Salary</label>
+<input
+type="number"
+name="max_salary"
+value="<%= filters?.max_salary || '' %>"
+placeholder="100000"
+style="width:100%;margin-top:.5rem;">
+</div>
+
+</div>
+
+<div style="
+display:flex;
+gap:1rem;
+margin-top:1.5rem;
+flex-wrap:wrap;
+">
+
+<button
+class="btn btn-primary"
+type="submit">
+
+<i class="fas fa-search"></i>
+Search Jobs
+
+</button>
+
+<a
+href="/jobs"
+class="btn btn-secondary">
+
+Reset Filters
+
+</a>
+
+</div>
+
+</form>
+
+</div>
+
 </section>
 
 <section class="jobs-grid">
   <% if (typeof jobs !== 'undefined' && jobs && jobs.length > 0) { %>
     <% jobs.forEach((job, index) => { %>
-      <article class="job-card" data-job-id="<%= job.id %>">
-        <!-- Job Header -->
-        <div class="job-card-header">
-          <div>
-            <p class="job-company"><%= job.company %></p>
-            <h3><%= job.title %></h3>
-            <% if (typeof job.final_score !== 'undefined') { %>
-              <div class="ranking-badge <%= job.ranking_label.replace(/\s+/g,'-').toLowerCase() %>"><%= job.ranking_label %> • <%= job.final_score %></div>
-            <% } %>
-          </div>
-          <div class="job-header-badges">
-              <% if (job.alreadyApplied) { %>
-                <span class="status-pill status-<%= (job.application_status || 'Applied').toLowerCase() %>"><%= job.application_status || 'Applied' %></span>
-              <% } else { %>
-                <span class="status-pill status-success">Active</span>
-              <% } %>
-            <% if (job.location_badge) { %>
-              <span class="badge badge-<%= job.location_badge.replace(/\s+/g,'-').toLowerCase() %>"><%= job.location_badge %></span>
-            <% } %>
-            <% if (job.experience && (job.experience.toLowerCase().includes('fresher') || job.experience === '0' || job.experience === 0)) { %>
-              <span class="badge badge-fresher-friendly">Fresher Friendly</span>
-            <% } %>
-          </div>
-        </div>
+      <article class="card" data-job-id="<%= job.id %>" style="
+border:none;
+box-shadow:0 12px 40px rgba(15,23,42,.06);
+border-radius:24px;
+overflow:hidden;
+transition:.3s;
+">
 
-        <!-- Basic Info (Always Visible) -->
-        <div class="job-meta">
-          <span><strong>Location:</strong> <%= job.location %></span>
-          <span><strong>Salary:</strong> <%= job.salary || 'Not specified' %></span>
-        </div>
+<div style="
+padding:1.5rem;
+border-bottom:1px solid #F1F5F9;
+">
 
-        <!-- Skills -->
-        <div class="job-tags">
-          <% if (job.skills) { %>
-            <% job.skills.split(',').forEach(skill => { %>
-              <span class="tag"><%= skill.trim() %></span>
-            <% }); %>
-          <% } %>
-        </div>
+<div style="
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+gap:1rem;
+flex-wrap:wrap;
+">
 
+<div>
+
+<div style="
+display:flex;
+align-items:center;
+gap:.75rem;
+margin-bottom:.75rem;
+">
+
+<div style="
+width:52px;
+height:52px;
+border-radius:16px;
+background:#EEF2FF;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#4F46E5;
+font-weight:700;
+font-size:1.1rem;
+">
+
+<%= (job.company || '?').charAt(0).toUpperCase() %>
+
+</div>
+
+<div>
+
+<p style="
+margin:0;
+font-size:.85rem;
+color:#64748B;
+font-weight:600;
+">
+
+<%= job.company %>
+
+</p>
+
+<h3 style="
+margin:.2rem 0 0 0;
+font-size:1.2rem;
+font-weight:700;
+color:#111827;
+">
+
+<%= job.title %>
+
+</h3>
+
+</div>
+
+</div>
+
+<% if (typeof job.final_score !== 'undefined') { %>
+
+<div style="
+display:inline-flex;
+align-items:center;
+gap:.5rem;
+padding:.45rem .85rem;
+background:#EEF2FF;
+border-radius:999px;
+font-size:.85rem;
+font-weight:600;
+color:#4F46E5;
+">
+
+⭐ <%= job.ranking_label %> • <%= job.final_score %>
+
+</div>
+
+<% } %>
+
+</div>
+
+<div style="
+display:flex;
+gap:.5rem;
+flex-wrap:wrap;
+">
+
+<% if (job.alreadyApplied) { %>
+
+<span class="badge badge-success">
+<%= job.application_status || 'Applied' %>
+</span>
+
+<% } else { %>
+
+<span class="badge badge-success">
+Active
+</span>
+
+<% } %>
+
+<% if (job.location_badge) { %>
+
+<span class="badge badge-primary">
+<%= job.location_badge %>
+<% if (job.experience && (job.experience.toLowerCase().includes('fresher') || job.experience === '0' || job.experience === 0)) { %>
+
+<span class="badge badge-success">
+Fresher Friendly
+</span>
+
+<% } %>
+</span>
+
+<% } %>
+
+</div>
+
+</div>
+
+<div style="
+display:flex;
+gap:1rem;
+margin-top:1rem;
+flex-wrap:wrap;
+">
+
+<div style="
+background:#F8FAFC;
+padding:.75rem 1rem;
+border-radius:14px;
+">
+
+📍 <strong>
+  <%= job.location || 'Remote' %></strong>
+
+</div>
+
+<div style="
+background:#F8FAFC;
+padding:.75rem 1rem;
+border-radius:14px;
+">
+
+💰 <strong><%= job.salary || 'Not specified' %></strong>
+
+</div>
+
+</div>
+
+<% if (job.skills) { %>
+
+<div style="
+display:flex;
+flex-wrap:wrap;
+gap:.5rem;
+margin-top:1rem;
+">
+
+<% job.skills.split(',').slice(0,6).forEach(skill => { %>
+
+<span style="
+padding:.45rem .85rem;
+background:#F1F5F9;
+border-radius:999px;
+font-size:.85rem;
+font-weight:500;
+">
+
+<%= skill.trim() %>
+
+</span>
+
+<% }) %>
+
+</div>
+
+<% } %>
+
+</div>
+       
         <!-- More Details Toggle Button -->
-        <button class="toggle-details-btn" onclick="toggleJobDetails(this, 'job-details-<%= job.id %>')" type="button">
-          <span class="toggle-text">More Details</span>
-          <span class="toggle-icon">▼</span>
-        </button>
+        <button
+class="toggle-details-btn"
+onclick="toggleJobDetails(this, 'job-details-<%= job.id %>')"
+type="button"
+style="
+width:100%;
+margin-top:1rem;
+padding:1rem;
+border:none;
+border-radius:14px;
+background:#EEF2FF;
+color:#4F46E5;
+font-weight:600;
+cursor:pointer;
+">
 
+<span class="toggle-text">
+
+View AI Insights & Details
+
+</span>
+
+<span class="toggle-icon">
+
+▼
+
+</span>
+
+</button>
         <!-- Expandable Details (Hidden by Default) -->
-        <div id="job-details-<%= job.id %>" class="job-details-section" style="display: none;">
+        <div
+id="job-details-<%= job.id %>"
+class="job-details-section"
+style="
+display:none;
+padding:1.5rem;
+background:#FAFBFC;
+border-top:1px solid #F1F5F9;
+">
           
           <!-- Job Description -->
           <div class="job-description-box">
@@ -302,7 +601,7 @@
           </div>
 
           <!-- Workday Insight Toggle Button -->
-          <button class="workday-toggle-btn" onclick="toggleWorkday(<%= job.id %>)">
+          <button class="workday-toggle-btn" onclick="toggleWorkday(1)">
             <span class="workday-toggle-text">View Workday</span>
             <span class="workday-toggle-icon">▼</span>
           </button>
@@ -317,31 +616,85 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="job-actions">
-          <% if (job.alreadyApplied) { %>
-            <button class="secondary-btn" type="button" disabled>Applied</button>
-            <a class="secondary-btn" href="/applications">View Application</a>
-          <% } else { %>
-            <form action="/applications/add" method="POST">
-              <input type="hidden" name="job_id" value="<%= job.id %>">
-              <input type="hidden" name="company" value="<%= job.company || '' %>">
-              <input type="hidden" name="role" value="<%= job.title || '' %>">
-              <button class="primary-btn" type="submit">Apply</button>
-            </form>
-          <% } %>
+  <div style="
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+padding:1.25rem 1.5rem;
+border-top:1px solid #F1F5F9;
+background:#FAFBFC;
+margin-top:auto;
+">
 
-          <% if (job.apply_link) { %>
-            <a class="secondary-btn" href="<%= job.apply_link %>" target="_blank" rel="noopener noreferrer">Open Link</a>
-          <% } %>
+<% if (job.alreadyApplied) { %>
 
-          <a href="/jobs/<%= job.id %>/resume-analysis" class="analyze-resume-btn">
-            Analyze Resume
-          </a>
+<button
+class="btn btn-secondary"
+disabled>
 
-          <a href="/jobs/<%= job.id %>/interview-prep" class="btn-interview">
-            🎤 Interview Prep
-          </a>
-        </div>
+✓ Applied
+
+</button>
+
+<a
+href="/applications"
+class="btn btn-secondary">
+
+View Application
+
+</a>
+
+<% } else { %>
+
+<form action="/applications/add" method="POST">
+
+<input type="hidden" name="job_id" value="<%= job.id %>">
+<input type="hidden" name="company" value="<%= job.company || '' %>">
+<input type="hidden" name="role" value="<%= job.title || '' %>">
+
+<button
+class="btn btn-primary"
+type="submit">
+
+🚀 Quick Apply
+
+</button>
+
+</form>
+
+<% } %>
+
+<% if (job.apply_link) { %>
+
+<a
+href="<%= job.apply_link %>"
+target="_blank"
+rel="noopener noreferrer"
+class="btn btn-secondary">
+
+🌐 Open Link
+
+</a>
+
+<% } %>
+
+<a
+href="/jobs/<%= job.id %>/resume-analysis"
+class="btn btn-secondary">
+
+📄 Resume Analysis
+
+</a>
+
+<a
+href="/jobs/<%= job.id %>/interview-prep"
+class="btn btn-primary">
+
+🎤 Interview Prep
+
+</a>
+
+</div>
       </article>
     <% }); %>
   <% } else { %>

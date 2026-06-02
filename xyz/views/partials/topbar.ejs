@@ -1,0 +1,186 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="action-button" id="menu-toggle" aria-label="Toggle sidebar">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div>
+      <h1 class="topbar-title"><%= title %></h1>
+    </div>
+  </div>
+
+  <% const showGlobalSearch = activePage === 'jobs' || activePage === 'dashboard'; %>
+  <% if (showGlobalSearch) { %>
+    <div class="topbar-center">
+      <div class="search-box">
+        <i class="fas fa-search" style="color: var(--text-tertiary);"></i>
+        <input id="global-search" type="text" placeholder="Search jobs, companies..." autocomplete="off">
+        <div id="search-suggestions" class="dropdown-menu" style="display:none; left:0; right: auto; max-width: 520px;"></div>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="topbar-right">
+    <!-- Notifications -->
+    <button class="action-button" id="notifications-btn" title="Notifications">
+      <i class="fas fa-bell"></i>
+      <span class="notification-badge" id="notif-count" style="display: none;">0</span>
+    </button>
+    <div id="notif-dropdown" class="dropdown-menu" style="display:none; min-width:320px; right: 48px; position: absolute; z-index: 40;">
+      <div style="padding:12px; border-bottom:1px solid var(--border-primary); font-weight:700;">Notifications</div>
+      <div id="notif-items" style="max-height: 320px; overflow:auto;"></div>
+      <div style="padding:8px; border-top:1px solid var(--border-primary); text-align:right;">
+        <button id="notif-mark-all" class="btn btn-ghost">Mark all read</button>
+      </div>
+    </div>
+
+    <!-- Theme Toggle -->
+    <button class="action-button" id="theme-toggle" title="Toggle theme">
+      <i class="fas fa-moon"></i>
+    </button>
+
+    <!-- Profile Dropdown -->
+    <div class="dropdown">
+      <button class="profile-button" id="profile-dropdown-btn">
+        <div class="avatar">
+          <% if (user && user.full_name) { %>
+            <%= user.full_name.substring(0, 2).toUpperCase() %>
+          <% } else { %>
+            U
+          <% } %>
+        </div>
+        <i class="fas fa-chevron-down" style="font-size: 12px;"></i>
+      </button>
+      <div class="dropdown-menu" id="profile-dropdown-menu" style="display: none;">
+        <div style="padding: var(--spacing-3) var(--spacing-4); border-bottom: 1px solid var(--border-primary);">
+          <p style="margin: 0 0 var(--spacing-1) 0; font-weight: 600; color: var(--text-primary);">
+            <% if (user && user.full_name) { %>
+              <%= user.full_name %>
+            <% } else { %>
+              User
+            <% } %>
+          </p>
+          <p style="margin: 0; font-size: var(--font-size-xs); color: var(--text-secondary);">
+            <% if (user && user.email) { %>
+              <%= user.email %>
+            <% } %>
+          </p>
+        </div>
+        <a class="dropdown-item" href="/profile">
+          <i class="fas fa-user" style="width: 16px; margin-right: 8px;"></i>
+          Profile
+        </a>
+        <a class="dropdown-item" href="/settings">
+          <i class="fas fa-cog" style="width: 16px; margin-right: 8px;"></i>
+          Settings
+        </a>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="/auth/logout">
+          <i class="fas fa-sign-out-alt" style="width: 16px; margin-right: 8px;"></i>
+          Logout
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+// Profile dropdown toggle
+document.getElementById('profile-dropdown-btn').addEventListener('click', function() {
+  const menu = document.getElementById('profile-dropdown-menu');
+  menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+});
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(e) {
+  const dropdown = document.querySelector('.dropdown');
+  if (!dropdown.contains(e.target)) {
+    document.getElementById('profile-dropdown-menu').style.display = 'none';
+  }
+});
+
+// Search interactions
+const searchInput = document.getElementById('global-search');
+if (searchInput) {
+  let timer = null;
+  const suggestions = document.getElementById('search-suggestions');
+  searchInput.addEventListener('input', function() {
+    const v = this.value.trim();
+    clearTimeout(timer);
+    if (!v) { suggestions.style.display = 'none'; return; }
+    timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(v)}`);
+        const data = await res.json();
+        suggestions.innerHTML = '';
+        suggestions.style.display = 'block';
+        const jobs = data.results.jobs || [];
+        const companies = data.results.companies || [];
+        const apps = data.results.applications || [];
+        if (jobs.length === 0 && companies.length === 0 && apps.length === 0) {
+          suggestions.innerHTML = '<div style="padding:12px;">No results</div>';
+          return;
+        }
+        const container = document.createElement('div');
+        container.style.padding = '8px';
+        if (jobs.length) {
+          const h = document.createElement('div'); h.textContent = 'Jobs'; h.style.fontWeight = 700; h.style.marginTop = '6px'; container.appendChild(h);
+          jobs.forEach(j => {
+            const el = document.createElement('a'); el.href = `/jobs/${j.id}`; el.className = 'dropdown-item'; el.textContent = `${j.title} — ${j.company}`; container.appendChild(el);
+          });
+        }
+        if (companies.length) {
+          const h = document.createElement('div'); h.textContent = 'Companies'; h.style.fontWeight = 700; h.style.marginTop = '6px'; container.appendChild(h);
+          companies.forEach(c => { const el = document.createElement('div'); el.className='dropdown-item'; el.textContent = c.company; container.appendChild(el); });
+        }
+        if (apps.length) {
+          const h = document.createElement('div'); h.textContent = 'Applications'; h.style.fontWeight = 700; h.style.marginTop = '6px'; container.appendChild(h);
+          apps.forEach(a => { const el = document.createElement('a'); el.href = `/applications/${a.id}`; el.className='dropdown-item'; el.textContent = `${a.job_title} — ${a.company_name}`; container.appendChild(el); });
+        }
+        suggestions.appendChild(container);
+      } catch (e) { console.error(e); }
+    }, 250);
+  });
+
+  document.addEventListener('click', function(e){ const searchBox = document.querySelector('.search-box'); if (searchBox && !searchBox.contains(e.target)) { const suggestions = document.getElementById('search-suggestions'); if (suggestions) suggestions.style.display = 'none'; } });
+}
+
+// Notifications dropdown
+const notifBtn = document.getElementById('notifications-btn');
+const notifDropdown = document.getElementById('notif-dropdown');
+const notifItems = document.getElementById('notif-items');
+const notifCount = document.getElementById('notif-count');
+if (notifBtn && notifDropdown) {
+  notifBtn.addEventListener('click', async function(e) {
+    e.stopPropagation();
+    if (notifDropdown.style.display === 'block') { notifDropdown.style.display = 'none'; return; }
+    try {
+      const res = await fetch('/notifications/unread');
+      const data = await res.json();
+      notifItems.innerHTML = '';
+      if (!data || !data.notifications || data.notifications.length === 0) {
+        notifItems.innerHTML = '<div style="padding:12px;">No new notifications</div>';
+        notifCount.style.display = 'none';
+      } else {
+        data.notifications.forEach(n => {
+          const el = document.createElement('div'); el.className = 'dropdown-item'; el.style.display='flex'; el.style.justifyContent='space-between';
+          const left = document.createElement('div'); left.innerHTML = `<div style="font-weight:600">${n.title}</div><div style="font-size:12px;color:var(--text-secondary)">${n.body}</div>`;
+          const right = document.createElement('div');
+          const markBtn = document.createElement('button'); markBtn.className='btn btn-ghost'; markBtn.textContent='Mark'; markBtn.addEventListener('click', async function(){ await fetch('/notifications/mark-read', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id: n.id})}); el.style.opacity=0.5; });
+          right.appendChild(markBtn);
+          el.appendChild(left); el.appendChild(right);
+          notifItems.appendChild(el);
+        });
+        notifCount.style.display = data.notifications.length ? 'inline-block' : 'none';
+        notifCount.textContent = data.notifications.length;
+      }
+      notifDropdown.style.display = 'block';
+    } catch (err) { console.error(err); }
+  });
+
+  document.getElementById('notif-mark-all').addEventListener('click', async function() {
+    try { await fetch('/notifications/mark-all-read', {method:'POST'}); notifItems.innerHTML='<div style="padding:12px;">All marked read</div>'; notifCount.style.display='none'; } catch(e) { console.error(e); }
+  });
+
+  document.addEventListener('click', function(e) { if (!document.querySelector('.topbar-right').contains(e.target)) { notifDropdown.style.display='none'; } });
+}
+</script>

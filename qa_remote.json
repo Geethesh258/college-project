@@ -1,0 +1,10 @@
+{
+  "fetched": 3,
+  "titleMatched": 0,
+  "locationMatched": 3,
+  "inserted": 0,
+  "duplicates": 0,
+  "exact": [],
+  "related": [],
+  "message": "We fetched 3 jobs but none matched the current filters."
+}

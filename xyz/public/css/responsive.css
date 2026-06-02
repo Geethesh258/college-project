@@ -1,0 +1,47 @@
+/* Responsive tweaks for smaller screens */
+
+@media (max-width: 900px) {
+  /* Stack Kanban columns vertically on tablets and below */
+  .kanban-board {
+    display: block;
+  }
+  .kanban-column {
+    width: 100% !important;
+    margin-bottom: 16px;
+  }
+  .kanban-column .column-items {
+    display: block;
+  }
+
+  /* Tighter notification rows */
+  .notification-row {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  /* Make buttons slightly smaller */
+  .primary-btn, .secondary-btn {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Hide optional search on very small screens */
+  .topbar .global-search {
+    display: none !important;
+  }
+
+  .app-main {
+    padding: 8px;
+  }
+
+  .card {
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .kanban-column .column-header {
+    font-size: 14px;
+  }
+}

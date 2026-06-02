@@ -1,0 +1,84 @@
+<section class="page-head card">
+  <div>
+    <p class="section-label">Notifications</p>
+    <h2>Notifications</h2>
+    <p class="section-copy">Your recent alerts and reminders.</p>
+  </div>
+</section>
+
+<section class="card notification-inbox-card">
+  <div class="notification-toolbar compact">
+    <h3>Inbox <small>(<%= unreadCount %> unread)</small></h3>
+    <div class="notification-toolbar-actions">
+      <button onclick="markAllRead(event)" class="btn btn-ghost">Mark all read</button>
+    </div>
+  </div>
+
+  <% if (notifications && notifications.length) { %>
+    <div class="notification-compact-list">
+      <% notifications.forEach(n => { %>
+        <article class="notification-row <%= n.read_status === 0 ? 'unread' : '' %>" onclick="openNotificationModal(<%= n.id %>)">
+          <div class="notification-row-icon"><%= n.icon %></div>
+          <div class="notification-row-content">
+            <div class="notification-row-top">
+              <strong class="notification-row-title"><%= n.title %></strong>
+              <span class="notification-row-time"><%= n.relative_time %></span>
+            </div>
+            <div class="notification-row-meta">
+              <span class="notif-badge notif-badge-priority"><%= n.priority_label %></span>
+              <span class="notif-badge"><%= n.category %></span>
+              <% if (n.ats_score !== null && n.ats_score !== undefined) { %>
+                <span class="notif-badge">ATS <%= n.ats_score %>%</span>
+              <% } %>
+            </div>
+            <p class="notification-row-preview"><%= n.preview || n.description %></p>
+          </div>
+          <div class="notification-row-actions" onclick="event.stopPropagation()">
+            <button class="icon-btn" title="Mark read" onclick="markRead(event, <%= n.id %>)"><i class="fas fa-check"></i></button>
+            <button class="icon-btn" title="Archive" onclick="archiveNotification(event, <%= n.id %>)"><i class="fas fa-box-archive"></i></button>
+            <button class="icon-btn" title="Dismiss" onclick="dismissNotification(event, <%= n.id %>)"><i class="fas fa-xmark"></i></button>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  <% } else { %>
+    <p class="empty-state">No notifications</p>
+  <% } %>
+</section>
+
+<div id="notification-modal" class="modal" style="display:none;">
+  <div class="modal-backdrop" onclick="closeNotificationModal()"></div>
+  <div class="modal-panel notification-modal-panel">
+    <button class="modal-close" onclick="closeNotificationModal()">✕</button>
+    <div id="notification-modal-content"></div>
+  </div>
+</div>
+
+<script>
+  window.__notifications = <%- JSON.stringify(notifications || []).replace(/</g, '\\u003c') %>;
+
+  function openNotificationModal(id) {
+    const notification = (window.__notifications || []).find(item => String(item.id) === String(id));
+    if (!notification) return;
+    const content = document.getElementById('notification-modal-content');
+    content.innerHTML = `
+      <div class="notification-modal-head">
+        <span class="notif-badge notif-badge-priority">${notification.priority_label || ''}</span>
+        <span class="notification-modal-time">${notification.relative_time || ''}</span>
+      </div>
+      <h3>${notification.title || ''}</h3>
+      <p class="notification-modal-preview">${notification.description || notification.preview || ''}</p>
+      <div class="notification-modal-actions">
+        <a class="primary-btn" href="${notification.target_url || '#'}">Open</a>
+        ${notification.job_id ? `<a class="secondary-btn" href="/jobs/${notification.job_id}/resume-analysis">ATS Analysis</a><a class="secondary-btn" href="/jobs/${notification.job_id}/interview-prep">Interview Prep</a>` : ''}
+      </div>
+    `;
+    document.getElementById('notification-modal').style.display = 'flex';
+  }
+
+  function closeNotificationModal() {
+    document.getElementById('notification-modal').style.display = 'none';
+  }
+</script>
+
+<script src="/js/notifications.js"></script>

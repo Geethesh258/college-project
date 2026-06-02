@@ -1,9 +1,86 @@
-<section class="page-head card">
-  <div>
-    <p class="section-label">Career Intelligence</p>
-    <h2>Resume Lab</h2>
-    <p class="section-copy">Upload your resume to unlock intelligent job matching, strengths, and career recommendations.</p>
-  </div>
+<section class="card" style="
+background:linear-gradient(135deg,#4F46E5 0%,#6366F1 50%,#818CF8 100%);
+border:none;
+overflow:hidden;
+position:relative;
+margin-bottom:1.5rem;
+">
+
+<div style="
+padding:2rem;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:1rem;
+">
+
+<div>
+
+<div style="
+display:inline-block;
+padding:.45rem .9rem;
+background:rgba(255,255,255,.15);
+border-radius:999px;
+color:white;
+font-size:.8rem;
+font-weight:600;
+margin-bottom:1rem;
+">
+📄 Resume Intelligence
+</div>
+
+<h1 style="
+margin:0;
+font-size:2.2rem;
+font-weight:700;
+color:white;
+">
+Resume Lab
+</h1>
+
+<p style="
+margin-top:.75rem;
+color:rgba(255,255,255,.9);
+font-size:1rem;
+max-width:700px;
+line-height:1.7;
+">
+Upload your resume, extract skills automatically, get ATS insights,
+discover missing keywords, and receive AI-powered job recommendations
+matched to your profile.
+</p>
+
+</div>
+
+<div style="
+background:rgba(255,255,255,.12);
+backdrop-filter:blur(10px);
+padding:1.5rem;
+border-radius:20px;
+text-align:center;
+min-width:140px;
+">
+
+<div style="
+font-size:2rem;
+font-weight:700;
+color:white;
+">
+<%= resume ? (resume.resume_score || 0) : 0 %>
+</div>
+
+<div style="
+color:rgba(255,255,255,.8);
+font-size:.9rem;
+">
+Resume Score
+</div>
+
+</div>
+
+</div>
+
 </section>
 
 <section class="card resume-upload-card resume-upload-modern">
@@ -27,9 +104,9 @@
 </section>
 
 <% if (resume) { %>
-  <section class="card resume-summary-card resume-summary-grid">
+ <section class="card resume-summary-card"> 
     <h3>Resume Summary</h3>
-    
+    <div class="resume-overview-grid"></div>
     <div class="resume-meta">
       <p><strong>File:</strong> <%= resume.filename %></p>
         <p><strong>Source:</strong> <%= resume.source || 'Uploaded' %></p>
@@ -39,7 +116,7 @@
       <p><strong>Resume Strength:</strong> <%= resumeInsights.strength %></p>
     </div>
 
-    <div class="resume-details">
+    <div class="resume-details-column">
       <div class="detail-section">
         <h4>Extracted Skills (<%= resumeSkillStats ? resumeSkillStats.total : resume.skills.length %>)</h4>
 
@@ -135,12 +212,14 @@
         </ul>
       </div>
     </div>
+    </div>
   </section>
 <% } else { %>
   <section class="card resume-summary-card">
     <h3>Resume Summary</h3>
     <p class="empty-state-copy">No resume uploaded yet.</p>
     <p class="empty-state-copy">Upload your resume to unlock AI matching insights.</p>
+    
   </section>
 <% } %>
 
@@ -182,7 +261,7 @@
             <% }); %>
           </div>
           <p class="recommendation-reason"><%= (job.recommendation_reasons || []).join(' • ') || 'Strong match for your resume profile.' %></p>
-          <div class="recommendation-actions">
+          <div class="recommendation-actions ai-job-actions">
             <a class="secondary-btn" href="/jobs/<%= job.id %>">View Job</a>
             <a class="primary-btn" href="/jobs/<%= job.id %>/resume-analysis">Analyze</a>
           </div>

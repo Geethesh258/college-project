@@ -1,0 +1,369 @@
+<section class="page-head card">
+  <div>
+    <p class="section-label">Career Intelligence</p>
+    <h2>Interview Preparation</h2>
+    <p class="section-copy"><%= typeof prepTitle !== 'undefined' ? prepTitle : 'Prepare for your next interview with tailored questions and tips.' %></p>
+  </div>
+</section>
+
+<% const safeJob = typeof job !== 'undefined' && job ? job : {}; %>
+<% const safePrep = typeof prep !== 'undefined' && prep ? prep : { technicalQuestions: [], hrQuestions: [], companySpecificQuestions: [], scenarioQuestions: [], strengthSkills: [], missingSkills: [], insights: [], preparationTips: [], experienceLevel: 'beginner' }; %>
+
+<div class="interview-container">
+  <% if (!safeJob.title) { %>
+    <section class="card interview-context-card">
+      <h3>Interview Prep Unavailable</h3>
+      <p class="section-copy">We could not load this job right now. Please go back to the jobs list and try again.</p>
+      <a class="primary-btn" href="/jobs">Back to Jobs</a>
+    </section>
+  <% } else { %>
+  <!-- Job Context Card -->
+  <section class="card interview-context-card">
+    <h3>Role Context</h3>
+    <div class="context-grid">
+      <div class="context-item">
+        <span class="context-label">Position</span>
+        <span class="context-value"><%= safeJob.title || 'N/A' %></span>
+      </div>
+      <div class="context-item">
+        <span class="context-label">Company</span>
+        <span class="context-value"><%= safeJob.company || 'N/A' %></span>
+      </div>
+      <div class="context-item">
+        <span class="context-label">Experience Level</span>
+        <span class="context-value badge badge-<%= safePrep.experienceLevel || 'beginner' %>"><%= (safePrep.experienceLevel || 'beginner').charAt(0).toUpperCase() + (safePrep.experienceLevel || 'beginner').slice(1) %></span>
+      </div>
+      <div class="context-item">
+        <span class="context-label">Location</span>
+        <span class="context-value"><%= safeJob.location || 'N/A' %></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Preparation Insights -->
+  <section class="card interview-insights-card">
+    <h3>Preparation Insights</h3>
+    <div class="insights-list">
+      <% safePrep.insights.forEach((insight, idx) => { %>
+        <div class="insight-item">
+          <span class="insight-icon"><%= idx + 1 %></span>
+          <p><%= insight %></p>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+
+  <!-- Skill Assessment -->
+  <% if (safePrep.strengthSkills.length > 0 || safePrep.missingSkills.length > 0) { %>
+    <section class="card interview-skills-card">
+      <h3>Skill Assessment</h3>
+      <div class="skills-grid">
+        <% if (safePrep.strengthSkills.length > 0) { %>
+          <div class="skill-group strength">
+            <h4>Your Strengths</h4>
+            <div class="skill-badges">
+              <% safePrep.strengthSkills.forEach(skill => { %>
+                <span class="badge badge-strength"><%= skill %></span>
+              <% }); %>
+            </div>
+          </div>
+        <% } %>
+        
+        <% if (safePrep.missingSkills.length > 0) { %>
+          <div class="skill-group focus">
+            <h4>Focus Areas</h4>
+            <div class="skill-badges">
+              <% safePrep.missingSkills.forEach(skill => { %>
+                <span class="badge badge-focus"><%= skill %></span>
+              <% }); %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  <% } %>
+
+  <!-- Questions by Category -->
+  <div class="questions-container">
+    <!-- Technical Questions -->
+    <% if (safePrep.technicalQuestions && safePrep.technicalQuestions.length > 0) { %>
+      <section class="card question-section">
+        <div class="section-header">
+          <h3>Technical Questions</h3>
+          <span class="question-count"><%= safePrep.technicalQuestions.length %></span>
+        </div>
+        <div class="questions-list">
+          <% safePrep.technicalQuestions.forEach((q, idx) => { %>
+            <div class="question-card">
+              <div class="question-header">
+                <span class="question-number"><%= idx + 1 %></span>
+                <div class="question-meta">
+                  <% if (q.skill) { %>
+                    <span class="badge badge-skill"><%= q.skill %></span>
+                  <% } %>
+                  <span class="badge badge-difficulty <%= q.difficulty %>"><%= q.difficulty %></span>
+                  <% if (q.mostAsked) { %>
+                    <span class="badge badge-most-asked">Most Asked</span>
+                  <% } %>
+                  <span class="badge badge-frequency"><%= q.estimatedFrequency %></span>
+                </div>
+              </div>
+              <p class="question-text"><%= q.question %></p>
+              <div class="question-answer-wrap">
+                <details class="question-details">
+                  <summary>Preparation Tips</summary>
+                  <div class="tips-content">
+                    <ul>
+                      <% (q.tips || []).forEach(tip => { %>
+                        <li><%= tip %></li>
+                      <% }); %>
+                    </ul>
+                  </div>
+                </details>
+                <details class="question-details">
+                  <summary>Sample Answer</summary>
+                  <div class="tips-content sample-answer"><%= q.sampleAnswer %></div>
+                </details>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <!-- HR & Behavioral Questions -->
+    <% if (safePrep.hrQuestions && safePrep.hrQuestions.length > 0) { %>
+      <section class="card question-section">
+        <div class="section-header">
+          <h3>HR & Behavioral Questions</h3>
+          <span class="question-count"><%= safePrep.hrQuestions.length %></span>
+        </div>
+        <div class="questions-list">
+          <% safePrep.hrQuestions.forEach((q, idx) => { %>
+            <div class="question-card">
+              <div class="question-header">
+                <span class="question-number"><%= idx + 1 %></span>
+                <div class="question-meta">
+                  <span class="badge badge-difficulty medium">Medium</span>
+                  <% if (q.mostAsked) { %><span class="badge badge-most-asked">Most Asked</span><% } %>
+                  <span class="badge badge-frequency"><%= q.estimatedFrequency %></span>
+                </div>
+              </div>
+              <p class="question-text"><%= q.question %></p>
+              <div class="question-answer-wrap">
+                <details class="question-details">
+                  <summary>Preparation Tips</summary>
+                  <div class="tips-content"><ul><% (q.tips || []).forEach(tip => { %><li><%= tip %></li><% }); %></ul></div>
+                </details>
+                <details class="question-details">
+                  <summary>Sample Answer</summary>
+                  <div class="tips-content sample-answer"><%= q.sampleAnswer %></div>
+                </details>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <!-- Role-Specific Questions -->
+    <% if (safePrep.companySpecificQuestions && safePrep.companySpecificQuestions.length > 0) { %>
+      <section class="card question-section">
+        <div class="section-header">
+          <h3>Role-Specific Questions</h3>
+          <span class="question-count"><%= safePrep.companySpecificQuestions.length %></span>
+        </div>
+        <div class="questions-list">
+          <% safePrep.companySpecificQuestions.forEach((q, idx) => { %>
+            <div class="question-card">
+              <div class="question-header">
+                <span class="question-number"><%= idx + 1 %></span>
+                <div class="question-meta">
+                  <span class="badge badge-difficulty medium">Medium</span>
+                  <% if (q.mostAsked) { %><span class="badge badge-most-asked">Most Asked</span><% } %>
+                  <span class="badge badge-frequency"><%= q.estimatedFrequency %></span>
+                </div>
+              </div>
+              <p class="question-text"><%= q.question %></p>
+              <div class="question-answer-wrap">
+                <details class="question-details">
+                  <summary>Preparation Tips</summary>
+                  <div class="tips-content"><ul><% (q.tips || []).forEach(tip => { %><li><%= tip %></li><% }); %></ul></div>
+                </details>
+                <details class="question-details">
+                  <summary>Sample Answer</summary>
+                  <div class="tips-content sample-answer"><%= q.sampleAnswer %></div>
+                </details>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <!-- Scenario-Based Questions -->
+    <% if (safePrep.scenarioQuestions && safePrep.scenarioQuestions.length > 0) { %>
+      <section class="card question-section">
+        <div class="section-header">
+          <h3>Scenario-Based Questions</h3>
+          <span class="question-count"><%= safePrep.scenarioQuestions.length %></span>
+        </div>
+        <div class="questions-list">
+          <% safePrep.scenarioQuestions.forEach((q, idx) => { %>
+            <div class="question-card">
+              <div class="question-header">
+                <span class="question-number"><%= idx + 1 %></span>
+                <div class="question-meta">
+                  <span class="badge badge-difficulty hard">Hard</span>
+                  <% if (q.mostAsked) { %><span class="badge badge-most-asked">Most Asked</span><% } %>
+                  <span class="badge badge-frequency"><%= q.estimatedFrequency %></span>
+                </div>
+              </div>
+              <p class="question-text"><%= q.question %></p>
+              <div class="question-answer-wrap">
+                <details class="question-details">
+                  <summary>Preparation Tips</summary>
+                  <div class="tips-content"><ul><% (q.tips || []).forEach(tip => { %><li><%= tip %></li><% }); %></ul></div>
+                </details>
+                <details class="question-details">
+                  <summary>Sample Answer</summary>
+                  <div class="tips-content sample-answer"><%= q.sampleAnswer %></div>
+                </details>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+  </div>
+
+  <!-- Preparation Checklist -->
+  <section class="card interview-checklist-card">
+    <h3>Preparation Checklist</h3>
+    <div class="checklist">
+      <% safePrep.preparationTips.forEach((tip, idx) => { %>
+        <div class="checklist-item">
+          <input type="checkbox" id="tip-<%= idx %>" class="checklist-checkbox">
+          <label for="tip-<%= idx %>" class="checklist-label"><%= tip %></label>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+
+  <!-- Mock Interview Section -->
+  <section class="card interview-mock-card">
+    <h3>Practice & Mock Interview</h3>
+    <p class="section-copy">Start a mock interview session to practice answering questions under time pressure.</p>
+    
+    <div class="mock-interview-options">
+      <button class="btn btn-primary" id="startMockBtn">
+        <span>🎤</span> Start Mock Interview
+      </button>
+      <button class="btn btn-secondary" id="practiceRandomBtn">
+        <span>🎯</span> Random Question Practice
+      </button>
+    </div>
+
+    <!-- Mock Interview Interface -->
+    <div id="mockInterfaceContainer" style="display: none;" class="mock-interview-interface">
+      <div class="mock-header">
+        <div class="mock-info">
+          <span class="question-progress">
+            Question <span id="currentQ">1</span> of <span id="totalQ">0</span>
+          </span>
+          <span class="timer" id="questionTimer">2:00</span>
+        </div>
+        <button class="btn-close" id="exitMockBtn">✕</button>
+      </div>
+
+      <div class="mock-content">
+        <div id="questionDisplay" class="question-display">
+          <p id="questionText"></p>
+        </div>
+
+        <div class="answer-area">
+          <h4>Your Answer</h4>
+          <textarea id="answerBox" placeholder="Type your answer here..." rows="6"></textarea>
+          <div class="answer-buttons">
+            <button class="btn btn-primary" id="nextBtn">Next Question →</button>
+            <button class="btn btn-secondary" id="skipBtn">Skip</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+let mockQuestions = [];
+let currentQuestion = 0;
+
+document.getElementById('startMockBtn')?.addEventListener('click', async () => {
+  const jobId = '<%= safeJob.id || job.id %>';
+  try {
+  const response = await fetch('/jobs/<%= safeJob.id || job.id %>/mock-interview', { method: 'POST' });
+    const data = await response.json();
+    
+    if (data.success) {
+      mockQuestions = data.questions || [];
+      startMockInterview();
+    }
+  } catch (error) {
+    console.error('Failed to start mock interview:', error);
+  }
+});
+
+function startMockInterview() {
+  currentQuestion = 0;
+  document.getElementById('mockInterfaceContainer').style.display = 'block';
+  document.getElementById('totalQ').textContent = mockQuestions.length;
+  displayQuestion();
+  startTimer();
+}
+
+function displayQuestion() {
+  if (currentQuestion < mockQuestions.length) {
+    const q = mockQuestions[currentQuestion];
+    document.getElementById('questionText').textContent = q.question;
+    document.getElementById('currentQ').textContent = currentQuestion + 1;
+    document.getElementById('answerBox').value = '';
+    startTimer();
+  }
+}
+
+function startTimer() {
+  let timeLeft = 120; // 2 minutes
+  const timer = setInterval(() => {
+    timeLeft--;
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    document.getElementById('questionTimer').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+    
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      nextQuestion();
+    }
+  }, 1000);
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  if (currentQuestion < mockQuestions.length) {
+    displayQuestion();
+  } else {
+    endMockInterview();
+  }
+}
+
+function endMockInterview() {
+  document.getElementById('mockInterfaceContainer').style.display = 'none';
+  alert('Mock interview completed! Review your answers and refine your responses.');
+}
+
+document.getElementById('nextBtn')?.addEventListener('click', nextQuestion);
+document.getElementById('skipBtn')?.addEventListener('click', nextQuestion);
+document.getElementById('exitMockBtn')?.addEventListener('click', () => {
+  document.getElementById('mockInterfaceContainer').style.display = 'none';
+});
+</script>
+  <% } %>
