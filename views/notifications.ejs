@@ -1,11 +1,122 @@
-<section class="page-head card">
-  <div>
-    <p class="section-label">Notifications</p>
-    <h2>Notifications</h2>
-    <p class="section-copy">Your recent alerts and reminders.</p>
-  </div>
-</section>
+<section class="card" style="
+background:linear-gradient(135deg,#4F46E5 0%,#6366F1 50%,#818CF8 100%);
+border:none;
+overflow:hidden;
+position:relative;
+margin-bottom:1.5rem;
+">
 
+<div style="
+padding:2rem;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:1rem;
+">
+
+<div>
+
+<div style="
+display:inline-block;
+padding:.45rem .9rem;
+background:rgba(255,255,255,.15);
+border-radius:999px;
+color:white;
+font-size:.8rem;
+font-weight:600;
+margin-bottom:1rem;
+">
+🔔 Smart Alerts
+</div>
+
+<h1 style="
+margin:0;
+font-size:2.2rem;
+font-weight:700;
+color:white;
+">
+Notifications Center
+</h1>
+
+<p style="
+margin-top:.75rem;
+color:rgba(255,255,255,.9);
+max-width:700px;
+line-height:1.7;
+">
+Stay updated with application updates, interview reminders,
+ATS recommendations, recruiter responses, and important career alerts
+from across your JobGuru platform.
+</p>
+
+</div>
+
+<div style="
+display:flex;
+gap:1rem;
+flex-wrap:wrap;
+">
+
+<div style="
+background:rgba(255,255,255,.12);
+backdrop-filter:blur(10px);
+padding:1.25rem 1.5rem;
+border-radius:20px;
+text-align:center;
+min-width:140px;
+">
+
+<div style="
+font-size:2rem;
+font-weight:700;
+color:white;
+">
+<%= unreadCount || 0 %>
+</div>
+
+<div style="
+color:rgba(255,255,255,.85);
+font-size:.9rem;
+margin-top:.25rem;
+">
+Unread Alerts
+</div>
+
+</div>
+
+<div style="
+background:rgba(255,255,255,.12);
+backdrop-filter:blur(10px);
+padding:1.25rem 1.5rem;
+border-radius:20px;
+text-align:center;
+min-width:140px;
+">
+
+<div style="
+font-size:2rem;
+font-weight:700;
+color:white;
+">
+<%= notifications ? notifications.length : 0 %>
+</div>
+
+<div style="
+color:rgba(255,255,255,.85);
+font-size:.9rem;
+margin-top:.25rem;
+">
+Total Alerts
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
 <section class="card notification-inbox-card">
   <div class="notification-toolbar compact">
     <h3>Inbox <small>(<%= unreadCount %> unread)</small></h3>
@@ -42,7 +153,20 @@
       <% }); %>
     </div>
   <% } else { %>
-    <p class="empty-state">No notifications</p>
+    <div class="empty-state" style="
+text-align:center;
+padding:3rem;
+">
+
+<div style="font-size:3rem;">🔔</div>
+
+<h3>No Notifications</h3>
+
+<p style="color:#64748B;">
+You're all caught up. New alerts and reminders will appear here.
+</p>
+
+</div>
   <% } %>
 </section>
 

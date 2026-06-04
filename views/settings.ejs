@@ -1,8 +1,86 @@
-<div class="page-header">
-  <h1 class="page-header-title">Settings</h1>
-  <p class="page-header-description">Manage your account preferences and security</p>
+<section class="card" style="
+background:linear-gradient(135deg,#4F46E5 0%,#6366F1 50%,#818CF8 100%);
+border:none;
+overflow:hidden;
+position:relative;
+margin-bottom:1.5rem;
+">
+
+<div style="
+padding:2rem;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:1rem;
+">
+
+<div>
+
+<div style="
+display:inline-block;
+padding:.45rem .9rem;
+background:rgba(255,255,255,.15);
+border-radius:999px;
+color:white;
+font-size:.8rem;
+font-weight:600;
+margin-bottom:1rem;
+">
+⚙️ Account Management
 </div>
 
+<h1 style="
+margin:0;
+font-size:2.2rem;
+font-weight:700;
+color:white;
+">
+Settings Center
+</h1>
+
+<p style="
+margin-top:.75rem;
+color:rgba(255,255,255,.9);
+max-width:700px;
+line-height:1.7;
+">
+Manage account preferences, notifications, security settings,
+display options, and privacy controls from one centralized dashboard.
+</p>
+
+</div>
+
+<div style="
+background:rgba(255,255,255,.12);
+backdrop-filter:blur(10px);
+padding:1.5rem;
+border-radius:20px;
+text-align:center;
+min-width:160px;
+">
+
+<div style="
+font-size:2rem;
+font-weight:700;
+color:white;
+">
+⚙️
+</div>
+
+<div style="
+color:rgba(255,255,255,.85);
+font-size:.9rem;
+margin-top:.25rem;
+">
+Settings Hub
+</div>
+
+</div>
+
+</div>
+
+</section>
 <% if (flash && flash.success && flash.success.length) { %>
   <div class="alert alert-success" style="margin-bottom: var(--spacing-4);">
     <%= flash.success[0] %>

@@ -1846,7 +1846,315 @@ a {
     flex-direction:column;
     height:100%;
 }
+/* Modern Kanban UI */
 
+.kanban-board{
+  display:flex;
+  gap:24px;
+  overflow-x:auto;
+  padding:10px 0 20px;
+}
+
+.kanban-column{
+  min-width:320px;
+  background:#F8FAFC;
+  border:1px solid #E2E8F0;
+  border-radius:20px;
+  display:flex;
+  flex-direction:column;
+}
+
+.column-header{
+  padding:16px 20px;
+  font-weight:700;
+  font-size:15px;
+  border-bottom:1px solid #E2E8F0;
+  background:white;
+  border-radius:20px 20px 0 0;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+
+.column-body{
+  padding:16px;
+  min-height:300px;
+}
+
+.kanban-card{
+  position:relative;
+  background:white;
+  border:1px solid #E2E8F0;
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:14px;
+  cursor:pointer;
+  transition:.25s ease;
+  box-shadow:0 2px 8px rgba(15,23,42,.04);
+}
+
+.kanban-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 10px 30px rgba(15,23,42,.12);
+}
+
+.card-top{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+}
+
+.logo-wrap{
+  width:46px;
+  height:46px;
+  flex-shrink:0;
+}
+
+.company-logo,
+.logo-fallback{
+  width:46px;
+  height:46px;
+  border-radius:12px;
+}
+
+.logo-fallback{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#EEF2FF;
+  color:#4F46E5;
+  font-weight:700;
+}
+
+.role{
+  font-size:15px;
+  font-weight:700;
+  color:#0F172A;
+}
+
+.company{
+  font-size:13px;
+}
+
+.card-body{
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid #F1F5F9;
+}
+
+.applied,
+.interview{
+  font-size:13px;
+  color:#64748B;
+  margin-bottom:6px;
+}
+
+.notes-preview{
+  font-size:13px;
+  margin-top:8px;
+}
+
+.ats-badge{
+  min-width:58px;
+  text-align:center;
+  border-radius:999px;
+  padding:5px 10px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.ats-high{
+  background:#DCFCE7;
+  color:#16A34A;
+}
+
+.ats-med{
+  background:#FEF3C7;
+  color:#D97706;
+}
+
+.ats-low{
+  background:#FEE2E2;
+  color:#DC2626;
+}
+
+.ats-none{
+  background:#E2E8F0;
+  color:#64748B;
+}
+
+.column-empty{
+  text-align:center;
+  padding:40px 20px;
+  color:#64748B;
+}
+
+.column-empty .illustration{
+  font-size:40px;
+  margin-bottom:12px;
+}
+.notification-inbox-card{
+  border:none;
+  border-radius:20px;
+  box-shadow:0 8px 30px rgba(15,23,42,.06);
+}
+
+.notification-toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-bottom:1rem;
+  border-bottom:1px solid #E2E8F0;
+  margin-bottom:1rem;
+}
+
+.notification-row{
+  display:flex;
+  align-items:flex-start;
+  gap:16px;
+  padding:18px;
+  border:1px solid #E2E8F0;
+  border-radius:16px;
+  margin-bottom:12px;
+  cursor:pointer;
+  transition:.25s ease;
+  background:white;
+}
+
+.notification-row:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 25px rgba(15,23,42,.08);
+}
+
+.notification-row.unread{
+  border-left:4px solid #4F46E5;
+  background:#F8FAFF;
+}
+
+.notification-row-icon{
+  width:48px;
+  height:48px;
+  border-radius:12px;
+  background:#EEF2FF;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.25rem;
+}
+
+.notification-row-content{
+  flex:1;
+}
+
+.notification-row-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:6px;
+}
+
+.notification-row-title{
+  color:#0F172A;
+}
+
+.notification-row-time{
+  color:#64748B;
+  font-size:.85rem;
+}
+
+.notification-row-preview{
+  color:#64748B;
+  margin-top:.5rem;
+}
+
+.notification-row-actions{
+  display:flex;
+  gap:8px;
+}
+
+.icon-btn{
+  width:36px;
+  height:36px;
+  border:none;
+  border-radius:10px;
+  background:#F8FAFC;
+  cursor:pointer;
+}
+
+.icon-btn:hover{
+  background:#EEF2FF;
+}
+
+.notif-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#F1F5F9;
+  font-size:.75rem;
+  font-weight:600;
+}
+.notification-modal-panel{
+  width:700px;
+  max-width:95%;
+  background:white;
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 30px 80px rgba(15,23,42,.25);
+}
+
+.notification-modal-head{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:16px;
+}
+/* Profile Page */
+
+.profile-card{
+    background:#fff;
+    border-radius:20px;
+    padding:24px;
+    border:1px solid #E2E8F0;
+}
+
+.form-input,
+.form-textarea{
+    width:100%;
+    padding:14px 16px;
+    border:1px solid #CBD5E1;
+    border-radius:12px;
+    font-size:14px;
+}
+
+.form-input:focus,
+.form-textarea:focus{
+    outline:none;
+    border-color:#6366F1;
+    box-shadow:0 0 0 4px rgba(99,102,241,.1);
+}
+
+@media(max-width:992px){
+    .profile-layout{
+        grid-template-columns:1fr !important;
+    }
+}
+.notification-modal-actions{
+  display:flex;
+  gap:12px;
+  margin-top:24px;
+}
+.notif-badge-priority{
+  background:#EEF2FF;
+  color:#4F46E5;
+}
+.bookmark-btn{
+  position:absolute;
+  top:14px;
+  right:14px;
+  border:none;
+  background:none;
+  cursor:pointer;
+}
 .ai-job-actions{
     margin-top:auto;
     display:flex;

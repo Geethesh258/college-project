@@ -1,11 +1,90 @@
-<section class="page-head card">
-  <div>
-    <p class="section-label">Tracking</p>
-    <h2>Applications</h2>
-    <p class="section-copy">Drag & drop to update application status. Click a card to view details.</p>
-  </div>
-  <a class="secondary-btn" href="/jobs">Back to Jobs</a>
-  <a class="primary-btn" href="/applications/saved">Saved Jobs</a>
+<section class="card" style="
+background:linear-gradient(135deg,#4F46E5 0%,#6366F1 50%,#818CF8 100%);
+border:none;
+overflow:hidden;
+position:relative;
+margin-bottom:1.5rem;
+">
+
+<div style="
+padding:2rem;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:1rem;
+">
+
+<div>
+
+<div style="
+display:inline-block;
+padding:.45rem .9rem;
+background:rgba(255,255,255,.15);
+border-radius:999px;
+color:white;
+font-size:.8rem;
+font-weight:600;
+margin-bottom:1rem;
+">
+📋 Application Tracker
+</div>
+
+<h1 style="
+margin:0;
+font-size:2.2rem;
+font-weight:700;
+color:white;
+">
+Application Pipeline
+</h1>
+
+<p style="
+margin-top:.75rem;
+color:rgba(255,255,255,.9);
+max-width:700px;
+line-height:1.7;
+">
+Manage your complete job search journey. Track applications, monitor interview progress, organize offers, and stay on top of every opportunity with a visual pipeline.
+</p>
+
+</div>
+
+<div style="
+display:flex;
+gap:.75rem;
+flex-wrap:wrap;
+">
+
+<a href="/jobs"
+style="
+padding:.85rem 1.2rem;
+background:white;
+color:#4F46E5;
+border-radius:12px;
+text-decoration:none;
+font-weight:600;
+">
+← Back to Jobs
+</a>
+
+<a href="/applications/saved"
+style="
+padding:.85rem 1.2rem;
+background:rgba(255,255,255,.15);
+color:white;
+border-radius:12px;
+text-decoration:none;
+font-weight:600;
+border:1px solid rgba(255,255,255,.2);
+">
+⭐ Saved Jobs
+</a>
+
+</div>
+
+</div>
+
 </section>
 
 <link rel="stylesheet" href="/css/ats.css">
@@ -26,9 +105,28 @@
   <% const statuses = ['Saved','Applied','Under Review','Shortlisted','Interview Scheduled','Interview Completed','Offer Received','Accepted','Rejected','Withdrawn']; %>
   <div class="kanban-board">
     <% statuses.forEach(status => { %>
-      <div class="kanban-column" data-status="<%= status %>">
-        <div class="column-header"><%= status %></div>
-        <% const appsForStatus = (applications || []).filter(a => (a.status || 'Saved') === status); %>
+      <div
+  class="kanban-column status-<%= status.toLowerCase().replace(/\s+/g,'-') %>"
+  data-status="<%= status %>"
+>
+
+  <% const appsForStatus = (applications || []).filter(a => (a.status || 'Saved') === status); %>
+
+  <div class="column-header">
+
+    <span><%= status %></span>
+
+    <span style="
+      background:rgba(255,255,255,.85);
+      padding:4px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+    ">
+      <%= appsForStatus.length %>
+    </span>
+
+  </div>
         <div class="column-body" ondragover="onDragOver(event)" ondrop="onDrop(event, '<%= status %>')">
           <% if (!appsForStatus || appsForStatus.length === 0) { %>
             <div class="column-empty">

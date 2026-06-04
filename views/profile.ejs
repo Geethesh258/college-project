@@ -1,7 +1,86 @@
-<div class="page-header">
-  <h1 class="page-header-title">Profile</h1>
-  <p class="page-header-description">Manage your professional profile and resume</p>
+<section class="card" style="
+background:linear-gradient(135deg,#4F46E5 0%,#6366F1 50%,#818CF8 100%);
+border:none;
+overflow:hidden;
+position:relative;
+margin-bottom:1.5rem;
+">
+
+<div style="
+padding:2rem;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:1rem;
+">
+
+<div>
+
+<div style="
+display:inline-block;
+padding:.45rem .9rem;
+background:rgba(255,255,255,.15);
+border-radius:999px;
+color:white;
+font-size:.8rem;
+font-weight:600;
+margin-bottom:1rem;
+">
+👤 Career Profile
 </div>
+
+<h1 style="
+margin:0;
+font-size:2.2rem;
+font-weight:700;
+color:white;
+">
+Profile Center
+</h1>
+
+<p style="
+margin-top:.75rem;
+color:rgba(255,255,255,.9);
+max-width:700px;
+line-height:1.7;
+">
+Manage your professional information, resume, skills, experience,
+social profiles, and career preferences from one centralized profile dashboard.
+</p>
+
+</div>
+
+<div style="
+background:rgba(255,255,255,.12);
+backdrop-filter:blur(10px);
+padding:1.5rem;
+border-radius:20px;
+text-align:center;
+min-width:160px;
+">
+
+<div style="
+font-size:2rem;
+font-weight:700;
+color:white;
+">
+👤
+</div>
+
+<div style="
+color:rgba(255,255,255,.85);
+font-size:.9rem;
+margin-top:.25rem;
+">
+Profile Hub
+</div>
+
+</div>
+
+</div>
+
+</section>
 
 <% if (flash && flash.success && flash.success.length) { %>
   <div class="alert alert-success" style="margin-bottom: var(--spacing-4);">
@@ -9,16 +88,25 @@
   </div>
 <% } %>
 
-<div class="grid grid-cols-3">
-  <div class="col-span-2">
+<div style="
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:24px;
+align-items:start;
+">
+  <div>
     <!-- Profile Information Form -->
-    <div class="card">
+    <div class="card profile-card">
       <div class="card-header">
         <h3 class="card-title">Profile Information</h3>
       </div>
       <div class="card-content">
         <form action="/profile" method="POST" id="profileForm">
-          <div class="grid grid-cols-2">
+          <div style="
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+">
             <div class="form-group">
               <label class="form-label">Full Name</label>
               <input type="text" name="name" class="form-input" value="<%= user && (user.display_name || user.name || user.full_name) ? (user.display_name || user.name || user.full_name) : '' %>" required>
@@ -111,7 +199,7 @@
 
   <div>
     <!-- Resume Section -->
-    <div class="card">
+    <div class="card profile-card">
       <div class="card-header">
         <h3 class="card-title">Resume</h3>
       </div>

@@ -1,11 +1,86 @@
-<section class="page-head card">
-  <div>
-    <p class="section-label">Intelligence</p>
-    <h2>Application Analytics</h2>
-    <p class="section-copy">Track, analyze, and optimize your entire job application journey.</p>
-  </div>
-</section>
+<section class="card" style="
+background:linear-gradient(135deg,#4F46E5 0%,#6366F1 50%,#818CF8 100%);
+border:none;
+overflow:hidden;
+position:relative;
+margin-bottom:1.5rem;
+">
 
+<div style="
+padding:2rem;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:1rem;
+">
+
+<div>
+
+<div style="
+display:inline-block;
+padding:.45rem .9rem;
+background:rgba(255,255,255,.15);
+border-radius:999px;
+color:white;
+font-size:.8rem;
+font-weight:600;
+margin-bottom:1rem;
+">
+📊 Career Intelligence
+</div>
+
+<h1 style="
+margin:0;
+font-size:2.2rem;
+font-weight:700;
+color:white;
+">
+Application Analytics
+</h1>
+
+<p style="
+margin-top:.75rem;
+color:rgba(255,255,255,.9);
+max-width:700px;
+line-height:1.7;
+">
+Track conversion rates, interview performance, application trends,
+and discover actionable insights to improve your job search success.
+</p>
+
+</div>
+
+<div style="
+background:rgba(255,255,255,.12);
+backdrop-filter:blur(10px);
+padding:1.5rem;
+border-radius:20px;
+text-align:center;
+min-width:160px;
+">
+
+<div style="
+font-size:2rem;
+font-weight:700;
+color:white;
+">
+<%= stats && stats.total ? stats.total : 0 %>
+</div>
+
+<div style="
+color:rgba(255,255,255,.85);
+font-size:.9rem;
+margin-top:.25rem;
+">
+Total Applications
+</div>
+
+</div>
+
+</div>
+
+</section>
 <div class="analytics-grid-main">
   <div class="metric-cards-grid">
     <article class="metric-card">
@@ -137,7 +212,10 @@
             <span class="timeline-date"><%= app.appliedDate %> (<%= app.daysAgo %> days ago)</span>
           </div>
           <div class="timeline-actions">
-            <select class="status-select" onchange="updateStatus(<%= app.id %>, this.value)">
+            <select
+  class="status-select"
+  onchange="updateStatus('<%= app.id %>', this.value)"
+>
               <option value="">Change status...</option>
               <option value="Applied" <%= app.status === 'Applied' ? 'selected' : '' %>>Applied</option>
               <option value="Interview" <%= app.status === 'Interview' ? 'selected' : '' %>>Interview</option>
@@ -155,7 +233,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
 <script>
 // Applications Per Week Chart
-const appsPerWeekData = <%-appsPerWeek%>;
+const appsPerWeekData = <%- (appsPerweek || '[]') %>;
 const weekCtx = document.getElementById('appsPerWeekChart').getContext('2d');
 new Chart(weekCtx, {
   type: 'line',
@@ -183,7 +261,7 @@ new Chart(weekCtx, {
 });
 
 // Status Distribution Chart
-const statusData = <%-statusDistribution%>;
+const statusData = <%- (statusDistribution || '[]') %>;
 const statusCtx = document.getElementById('statusDistributionChart').getContext('2d');
 new Chart(statusCtx, {
   type: 'doughnut',
@@ -203,7 +281,7 @@ new Chart(statusCtx, {
 });
 
 // Source Effectiveness
-const sourceData = <%-sourceEffectiveness%>;
+const sourceData = <%- (sourceEffectiveness || '[]') %>;
 const sourceHtml = sourceData.map(s => `
   <div class="source-item">
     <div class="source-header">
